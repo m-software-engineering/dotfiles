@@ -3,15 +3,15 @@ set -euo pipefail
 
 # scripts/browser-install-extensions.sh
 #
-# Opens Chrome Web Store pages for each extension URL found in:
-#   <dotfiles>/browser/extensions-urls.txt
-#
-# This is as automatic as Chromium-family browsers allow without enterprise policies.
-# The browser will still typically require one manual add/install click per extension.
+# Opens Chrome Web Store pages in Chrome for manual installation.
 
 DOTFILES_DIR="${DOTFILES_DIR:-"$HOME/dotfiles"}"
-URLS_FILE="${URLS_FILE:-"$DOTFILES_DIR/browser/extensions-urls.txt"}"
-BROWSER_APP="${BROWSER_APP:-"/Applications/Helium.app"}"
+if [[ -z "${URLS_FILE:-}" ]]; then
+  URLS_FILE="$DOTFILES_DIR/browser/browser/chrome/extensions-urls.txt"
+  if [[ ! -f "$URLS_FILE" && -f "$DOTFILES_DIR/browser/extensions-urls.txt" ]]; then
+    URLS_FILE="$DOTFILES_DIR/browser/extensions-urls.txt"
+  fi
+fi
 
 if [ ! -f "$URLS_FILE" ]; then
   echo "URLs file not found: $URLS_FILE"
@@ -19,34 +19,33 @@ if [ ! -f "$URLS_FILE" ]; then
   exit 1
 fi
 
-read -r -p "This will open Chrome Web Store pages for all extensions in: $URLS_FILE. Continue? [y/N] " ans
+ans=""
+read -r -p "Open extension pages from $URLS_FILE in Google Chrome? [y/N] " ans || true
 ans="${ans:-N}"
 case "$ans" in
-  y|Y) ;;
+  y|Y|[yY][eE][sS]) ;;
   *) echo "Aborted."; exit 0 ;;
 esac
 
-if command -v open >/dev/null 2>&1; then
-  :
-else
+if ! command -v open >/dev/null 2>&1; then
   echo "'open' command not found (this script is for macOS)."
   exit 1
 fi
 
-# Prefer Helium or BROWSER_APP when available; fallback to the default browser.
-if [ -d "$BROWSER_APP" ]; then
-  while IFS= read -r url; do
-    [ -n "$url" ] || continue
-    open -a "$BROWSER_APP" "$url"
-    # Small delay to avoid overwhelming the system
-    sleep 0.15
-  done < "$URLS_FILE"
-else
-  while IFS= read -r url; do
-    [ -n "$url" ] || continue
-    open "$url"
-    sleep 0.15
-  done < "$URLS_FILE"
-fi
+# Accept both the generated links and full URLs copied from the Chrome Web Store.
+store_url_pattern='^https://(chromewebstore\.google\.com/detail|chrome\.google\.com/webstore/detail)/([^/?#[:space:]]+/)?[a-p]{32}([?#][^[:space:]]*)?$'
+while IFS= read -r url || [[ -n "$url" ]]; do
+  url="${url%$'\r'}"
+  [[ -n "$url" && "$url" != \#* ]] || continue
+  if [[ ! "$url" =~ $store_url_pattern ]]; then
+    printf 'Invalid Chrome Web Store URL: %s\n' "$url" >&2
+    exit 1
+  fi
+  if ! open -b com.google.Chrome "$url"; then
+    printf 'Could not open %s in Google Chrome. Check that Chrome is installed.\n' "$url" >&2
+    exit 1
+  fi
+  sleep 0.15
+done < "$URLS_FILE"
 
 echo "Done. Install each extension from the opened Chrome Web Store pages."

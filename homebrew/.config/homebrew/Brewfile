@@ -31,10 +31,6 @@ brew "gradle"
 brew "mise"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
-# Terminal multiplexer
-brew "tmux"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Simple, fast and user-friendly alternative to find
@@ -43,19 +39,14 @@ brew "fd"
 brew "lazygit"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
-# Select default apps for documents and URL schemes on macOS
-brew "duti"
-# Create, run, and share large language models (LLMs)
-brew "ollama"
-tap "anomalyco/tap"
 # OpenCode V2 - the AI coding agent for the terminal
+tap "anomalyco/tap"
 brew "opencode-v2"
-# Self-improving AI agent that creates skills from experience
-brew "hermes-agent"
+# Long-term memory for AI coding agents
+tap "akitaonrails/tap"
+brew "akitaonrails/tap/ai-memory"
 # CLI proxy to minimize LLM token consumption
 brew "rtk"
-# Terminal user interface client for Discord
-brew "concord"
 
 
 # ==============================================================================
@@ -71,12 +62,8 @@ cask "font-fira-code-nerd-font"
 cask "transmission"
 # Multimedia player
 cask "vlc"
-# Chromium-based web browser
-cask "helium-browser"
 # Web browser
 cask "google-chrome"
-# Multi-platform web browser
-cask "microsoft-edge"
 # Web security testing toolkit
 cask "burp-suite"
 # OpenAI's official ChatGPT desktop app
@@ -87,6 +74,12 @@ cask "grok-bot"
 cask "codex"
 # Binary releases of VS Code without MS branding/telemetry/licensing
 cask "vscodium"
+# AI code editor
+cask "cursor"
+# Run local language models on Apple Silicon
+cask "lm-studio" if Hardware::CPU.arm?
+# Local speech-to-text dictation
+cask "handy"
 # Universal database tool and SQL client
 cask "dbeaver-community"
 # App to build and share containerised applications and microservices
@@ -99,5 +92,3 @@ cask "shottr"
 cask "alt-tab"
 # Free cross-platform office suite, fresh version
 cask "libreoffice"
-# Knowledge base that works on top of a local folder of plain text Markdown files
-cask "obsidian"

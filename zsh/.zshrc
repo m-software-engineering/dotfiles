@@ -81,7 +81,7 @@ export LANG=en_US.UTF-8
 
 # Preferred editor for local and remote sessions
 if [[ -n $SSH_CONNECTION ]]; then
-  export EDITOR='nvim'
+  export EDITOR='vi'
 else
   export EDITOR='codium --wait'
 fi
@@ -116,7 +116,7 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 
-# Keep a stray Ctrl-d from exiting the last shell or tmux pane.
+# Keep a stray Ctrl-d from exiting the shell.
 setopt IGNORE_EOF
 
 # One-line stamp; skip panes too narrow to hold "m config".

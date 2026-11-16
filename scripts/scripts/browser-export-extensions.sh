@@ -3,24 +3,21 @@ set -euo pipefail
 
 # scripts/browser-export-extensions.sh
 #
-# Exports Chromium-family browser extension IDs + Web Store URLs into your dotfiles repo.
-# Output:
-#   browser/extensions-ids.txt
-#   browser/extensions-urls.txt
-#   browser/extensions-export.log
+# Exports Chrome extension IDs and Web Store URLs for manual restoration.
 
 DOTFILES_DIR="${DOTFILES_DIR:-"$HOME/dotfiles"}"
-BROWSER_DIR="$DOTFILES_DIR/browser"
+BROWSER_DIR="$DOTFILES_DIR/browser/browser/chrome"
 OUT_IDS="$BROWSER_DIR/extensions-ids.txt"
 OUT_URLS="$BROWSER_DIR/extensions-urls.txt"
 OUT_LOG="$BROWSER_DIR/extensions-export.log"
 
-# Chromium-family profile root on macOS. Defaults to Helium.
-BROWSER_PROFILE_ROOT="${BROWSER_PROFILE_ROOT:-${CHROME_PROFILE_ROOT:-"$HOME/Library/Application Support/net.imput.helium"}}"
+# Allow other Chromium profiles, including the legacy CHROME_PROFILE_ROOT override.
+BROWSER_PROFILE_ROOT="${BROWSER_PROFILE_ROOT:-${CHROME_PROFILE_ROOT:-"$HOME/Library/Application Support/Google/Chrome"}}"
 
 mkdir -p "$BROWSER_DIR"
 
-log() { printf '%s\n' "$*" | tee -a "$OUT_LOG" >/dev/null; }
+# Save a diagnostic log alongside the generated manifests.
+log() { printf '%s\n' "$*" | tee -a "$OUT_LOG"; }
 
 # Determine which Chromium-family profiles exist (Default, Profile 1, Profile 2, ...)
 discover_profiles() {

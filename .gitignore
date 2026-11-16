@@ -1,4 +1,5 @@
 .DS_Store
+/browser/browser/chrome/extensions-export.log
 
 # Retired local package. Keep any existing Claude data without tracking or stowing it.
 claude/
