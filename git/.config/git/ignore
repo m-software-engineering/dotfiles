@@ -1,3 +1,4 @@
+# Keeps common machine-generated files out of Git changes across working repositories.
 # ==============================================================================
 # 1. OPERATING SYSTEM FILES
 # ==============================================================================

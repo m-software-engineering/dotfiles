@@ -1,4 +1,6 @@
 #!/usr/bin/env bats
+# Checks the public command for native app associations without changing the current Mac.
+
 # shellcheck disable=SC2154
 
 # Resolves the public command and isolates the Swift stub.
@@ -10,7 +12,7 @@ setup() {
 }
 
 function default_apps_dry_run_lists_the_native_associations { #@test
-  if ! command -v swift >/dev/null 2>&1; then
+  if ! command -v swift > /dev/null 2>&1; then
     skip "Swift is unavailable"
   fi
 
@@ -26,7 +28,7 @@ function default_apps_dry_run_lists_the_native_associations { #@test
 }
 
 function default_apps_wrapper_propagates_swift_errors { #@test
-  cat > "${BIN_DIR}/swift" <<'STUB'
+  cat > "${BIN_DIR}/swift" << 'STUB'
 #!/bin/bash
 printf '%s\n' "$1"
 echo 'PDF: could not set Preview' >&2

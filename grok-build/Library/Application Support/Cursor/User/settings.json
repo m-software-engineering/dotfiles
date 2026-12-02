@@ -1,0 +1,16 @@
+// Applies the desktop editor theme and preferences in the settings path retained from Cursor.
+{
+  "workbench.colorTheme": "Gruvbox Dark Medium",
+  "workbench.preferredDarkColorTheme": "Gruvbox Dark Medium",
+  "window.autoDetectColorScheme": false,
+  "workbench.colorCustomizations": {
+    "focusBorder": "#fb4934",
+    "progressBar.background": "#fb4934",
+    "button.background": "#fb4934",
+    "button.foreground": "#282828",
+    "button.hoverBackground": "#fe8019",
+    "tab.activeBorderTop": "#fb4934",
+    "activityBar.activeBorder": "#fb4934",
+    "terminalCursor.foreground": "#fb4934"
+  }
+}

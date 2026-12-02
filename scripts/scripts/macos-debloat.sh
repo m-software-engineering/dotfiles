@@ -1,24 +1,10 @@
 #!/bin/bash
+# Guards the cleanup command against unintended deletion and sourcing side effects.
 
-# macos-debloat.sh
-# Interactive, transparent, idempotent macOS cleanup for macOS 26+
-#
-# Behavior:
-# - Prompts user for DRY-RUN first (recommended).
-# - After DRY-RUN, asks whether to APPLY.
-# - Requests sudo password only if needed (Time Machine snapshots, DNS flush, Spotlight reindex, system logs).
-# - Avoids risky/low-value actions: no .lproj deletion inside apps, no "purge" memory, no blanket ~/Library/Caches wipe.
-#
-# Idempotency:
-# - Safe to rerun. Deleting already-missing targets is a no-op.
-# - Time Machine thinning/deleting is safe to rerun (may do nothing if no snapshots).
-#
-# Notes:
-# - Some actions may require "Full Disk Access" for Terminal.
-# - Default choices are conservative; user can opt in to more aggressive options interactively.
+# Previews storage maintenance and asks before applying changes so the user can review each category.
 
+# @description Set conservative menu choices before prompting for optional cleanup.
 initialize_defaults() {
-  LOG_FILE="/tmp/macos-debloat.$(date +%Y%m%d-%H%M%S).log"
   DRY_RUN=1
   NEED_SUDO=0
 
@@ -26,11 +12,12 @@ initialize_defaults() {
   ACTION_USER_LOGS=1
   ACTION_SYSTEM_LOGS=0
   ACTION_USER_CACHES_TARGETED=1
-  ACTION_IOS_BACKUPS=1
+  ACTION_IOS_BACKUPS=0
 
   ACTION_BREW_CLEANUP=0
   ACTION_DEV_CLEAN=0
   ACTION_PKG_CACHES=0
+  ACTION_MAVEN=0
 
   ACTION_TM_THIN=0
   TM_THIN_GB=15
@@ -41,11 +28,14 @@ initialize_defaults() {
 }
 
 # ---------- helpers ----------
-log() { printf "%s %s\n" "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG_FILE" >/dev/null; }
+log() { printf "%s %s\n" "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG_FILE"; }
 warn() { log "WARN: $*"; }
-die() { log "ERROR: $*"; exit 1; }
+die() {
+  log "ERROR: $*"
+  exit 1
+}
 
-need_cmd() { command -v "$1" >/dev/null 2>&1; }
+need_cmd() { command -v "$1" > /dev/null 2>&1; }
 is_macos() { [[ "$(uname -s)" == "Darwin" ]]; }
 is_privileged() { [[ "$EUID" -eq 0 ]]; }
 
@@ -58,15 +48,15 @@ ask_yn() {
   local ans=""
   while true; do
     if [[ "$default_no" -eq 1 ]]; then
-      read -r -p "$prompt [y/N]: " ans
+      read -r -p "$prompt [y/N]: " ans || return 1
       ans="${ans:-N}"
     else
-      read -r -p "$prompt [Y/n]: " ans
+      read -r -p "$prompt [Y/n]: " ans || return 1
       ans="${ans:-Y}"
     fi
-    case "${ans,,}" in
-      y|yes) return 0 ;;
-      n|no) return 1 ;;
+    case "${ans}" in
+      [yY] | [yY][eE][sS]) return 0 ;;
+      [nN] | [nN][oO]) return 1 ;;
       *) echo "Please answer y or n." ;;
     esac
   done
@@ -82,7 +72,7 @@ get_target_user_and_home() {
   fi
 
   if need_cmd dscl; then
-    home="$(dscl . -read "/Users/$user" NFSHomeDirectory 2>/dev/null | awk '{print $2}' || true)"
+    home="$(dscl . -read "/Users/$user" NFSHomeDirectory 2> /dev/null | awk '{print $2}' || true)"
   fi
   if [[ -z "${home:-}" ]]; then
     home="$HOME"
@@ -116,40 +106,16 @@ ensure_sudo() {
 
 keep_sudo_alive() {
   while true; do
-    sudo -n true >/dev/null 2>&1 || exit 0
+    sudo -n true > /dev/null 2>&1 || exit 0
     sleep 60
   done
 }
 
 cleanup_keepalive() {
   if [[ -n "${SUDO_KEEPALIVE_PID:-}" ]]; then
-    kill "$SUDO_KEEPALIVE_PID" >/dev/null 2>&1 || true
+    kill "$SUDO_KEEPALIVE_PID" > /dev/null 2>&1 || true
   fi
 }
-# Safe rm -rf wrapper (idempotent)
-rm_rf() {
-  local path="$1"
-  # allow globs: caller should expand; protect if empty
-  if [[ -z "$path" ]]; then
-    return 0
-  fi
-  if [[ "$DRY_RUN" -eq 1 ]]; then
-    log "[DRY] rm -rf -- \"$path\""
-    return 0
-  fi
-  # If glob didn't match, it may remain literal; handle gracefully
-  if [[ "$path" == *"*"* || "$path" == *"?"* || "$path" == *"["* ]]; then
-    # let shell expand earlier; if here, it's literal; no-op
-    log "Skipping non-expanded glob: $path"
-    return 0
-  fi
-  if [[ ! -e "$path" ]]; then
-    return 0
-  fi
-  log "rm -rf -- \"$path\""
-  rm -rf -- "$path"
-}
-
 find_delete_files_older_than_days() {
   local base="$1"
   local days="$2"
@@ -158,26 +124,26 @@ find_delete_files_older_than_days() {
   fi
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[DRY] Would delete files older than $days days in: $base"
-    find "$base" -type f -mtime +"$days" -print | sed 's/^/[DRY] would delete: /' | tee -a "$LOG_FILE" >/dev/null || true
+    find "$base" -type f -mtime +"$days" -print | sed 's/^/[DRY] would delete: /' | tee -a "$LOG_FILE"
   else
     log "Deleting files older than $days days in: $base"
     find "$base" -type f -mtime +"$days" -delete
   fi
 }
 
-find_delete_top_level_dirs_older_than_days() {
-  local base="$1"
-  local days="$2"
-  if [[ ! -d "$base" ]]; then
-    return 0
+# @description Let the native helper preview or apply one recoverable file-cleanup policy.
+run_file_cleanup() {
+  local group="$1"
+  local home="$2"
+  local mode=preview
+  [[ "${DRY_RUN}" -eq 1 ]] || mode=apply
+  local script_dir
+  script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || return 1
+  if ! need_cmd swift; then
+    printf 'Swift is required for %s. Install Xcode Command Line Tools and retry.\n' "${group}" >&2
+    return 1
   fi
-  if [[ "$DRY_RUN" -eq 1 ]]; then
-    log "[DRY] Would delete top-level dirs older than $days days in: $base"
-    find "$base" -mindepth 1 -maxdepth 1 -type d -mtime +"$days" -print | sed 's/^/[DRY] would delete dir: /' | tee -a "$LOG_FILE" >/dev/null || true
-  else
-    log "Deleting top-level dirs older than $days days in: $base"
-    find "$base" -mindepth 1 -maxdepth 1 -type d -mtime +"$days" -print0 | xargs -0 -I {} rm -rf -- "{}" || true
-  fi
+  swift "${script_dir}/macos-cleanup-files.swift" "${mode}" "${group}" "${home}" | tee -a "${LOG_FILE}"
 }
 
 # ---------- actions ----------
@@ -191,21 +157,11 @@ cleanup_system_logs() {
   find_delete_files_older_than_days "/Library/Logs" 30
 }
 
-cleanup_ios_backups() {
-  local home="$1"
-  local backup_dir="$home/Library/Application Support/MobileSync/Backup"
-  log "iOS backups: removing backup folders older than 180 days (top-level only)."
-  find_delete_top_level_dirs_older_than_days "$backup_dir" 180
-}
+# @description Keep the newest backup per device and send only eligible older copies to Trash.
+cleanup_ios_backups() { run_file_cleanup ios-backups "$1"; }
 
-cleanup_user_caches_targeted() {
-  local home="$1"
-  log "User caches: targeted cleanup of common safe caches (no blanket wipe)."
-  rm_rf "$home/Library/Caches/com.apple.Safari/WebKitCache"
-  rm_rf "$home/Library/Caches/com.apple.Safari/fsCachedData"
-  rm_rf "$home/Library/Caches/com.apple.WebKit.Networking"
-  rm_rf "$home/Library/Caches/Homebrew"
-}
+# @description Clean known rebuildable user caches while leaving the rest of Library intact.
+cleanup_user_caches_targeted() { run_file_cleanup user-caches "$1"; }
 
 empty_trash() {
   local home="${1:-}"
@@ -227,7 +183,7 @@ empty_trash() {
     normalized_home="${normalized_home%/}"
   done
 
-  if ! canonical_home="$(cd -P -- "$normalized_home" 2>/dev/null && pwd -P)"; then
+  if ! canonical_home="$(cd -P -- "$normalized_home" 2> /dev/null && pwd -P)"; then
     warn "Refusing to empty Trash for an unsafe home path."
     return 1
   fi
@@ -247,7 +203,7 @@ empty_trash() {
 
   (
     local opened_trash
-    if ! cd -P -- "$trash" 2>/dev/null; then
+    if ! cd -P -- "$trash" 2> /dev/null; then
       warn "Refusing to empty Trash after failing to enter it: $trash"
       return 1
     fi
@@ -262,7 +218,7 @@ empty_trash() {
       find . -mindepth 1 -maxdepth 1 -print |
         while IFS= read -r child; do
           printf '[DRY] would delete: %s/%s\n' "$trash" "${child#./}"
-        done | tee -a "$LOG_FILE" >/dev/null
+        done | tee -a "$LOG_FILE" > /dev/null
     else
       find . -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
     fi
@@ -270,70 +226,47 @@ empty_trash() {
 }
 
 homebrew_cleanup() {
-  need_cmd brew || { warn "Homebrew not found; skipping."; return 0; }
+  need_cmd brew || {
+    warn "Homebrew not found; skipping."
+    return 0
+  }
   log "Homebrew: cleanup (--prune=all)."
   if [[ "$DRY_RUN" -eq 1 ]]; then
     # brew supports -n for dry run
-    brew cleanup --prune=all -n 2>/dev/null | tee -a "$LOG_FILE" >/dev/null || true
+    brew cleanup --prune=all -n 2> /dev/null | tee -a "$LOG_FILE"
   else
-    brew cleanup --prune=all || true
+    brew cleanup --prune=all
   fi
 }
 
-dev_cleanup() {
-  local home="$1"
-  log "Dev cleanup: removing common large Xcode/dev folders (safe to recreate)."
-  rm_rf "$home/Library/Developer/Xcode/DerivedData"
-  rm_rf "$home/Library/Developer/Xcode/Archives"
-  rm_rf "$home/Library/Developer/Xcode/iOS DeviceSupport"
-  rm_rf "$home/Library/Developer/CoreSimulator/Caches"
-  rm_rf "$home/Library/Caches/com.apple.dt.Xcode"
-  rm_rf "$home/Library/Caches/org.swift.swiftpm"
-  rm_rf "$home/Library/Caches/CocoaPods"
-}
+# @description Clean rebuildable developer caches and always preserve Xcode release archives.
+dev_cleanup() { run_file_cleanup developer-caches "$1"; }
 
+# @description Run the cache tools the user has installed and propagate any failure.
 pkg_cache_cleanup() {
   local home="$1"
-  log "Package manager caches cleanup (can force redownloads later)."
+  local status=0
+  if need_cmd npm; then run_cleanup_command npm cache clean --force || status=1; fi
+  if need_cmd yarn; then run_cleanup_command yarn cache clean || status=1; fi
+  if need_cmd pnpm; then run_cleanup_command pnpm store prune || status=1; fi
+  run_file_cleanup package-caches "${home}" || status=1
+  return "${status}"
+}
 
-  if need_cmd npm; then
-    if [[ "$DRY_RUN" -eq 1 ]]; then
-      log "[DRY] npm cache clean --force"
-    else
-      npm cache clean --force >/dev/null 2>&1 || true
-    fi
-  fi
-  if need_cmd yarn; then
-    if [[ "$DRY_RUN" -eq 1 ]]; then
-      log "[DRY] yarn cache clean"
-    else
-      yarn cache clean >/dev/null 2>&1 || true
-    fi
-  fi
-  if need_cmd pnpm; then
-    if [[ "$DRY_RUN" -eq 1 ]]; then
-      log "[DRY] pnpm store prune"
-    else
-      pnpm store prune >/dev/null 2>&1 || true
-    fi
-  fi
-
-  rm_rf "$home/Library/Caches/pip"
-  rm_rf "$home/.cargo/registry/cache"
-  rm_rf "$home/.cargo/git/db"
-  rm_rf "$home/.gradle/caches"
-
-  # Maven cache can be huge but deleting it is disruptive; ask separately.
-  if ask_yn "Do you want to delete Maven local repository (~/.m2/repository)? This can free a lot of space but forces redownloads." 1; then
-    rm_rf "$home/.m2/repository"
+# @description Share command formatting between the preview and apply modes.
+run_cleanup_command() {
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    printf 'Would run:'
+    printf ' %q' "$@"
+    printf '\n'
   else
-    log "Keeping Maven cache."
+    "$@"
   fi
 }
 
 tm_thin_snapshots() {
   # tmutil needs sudo for some operations
-  local bytes=$(( TM_THIN_GB * 1000 * 1000 * 1000 ))
+  local bytes=$((TM_THIN_GB * 1000 * 1000 * 1000))
   log "Time Machine local snapshots: thinning by approx ${TM_THIN_GB}GB (often reduces 'System Data')."
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[DRY] tmutil listlocalsnapshots /"
@@ -353,15 +286,19 @@ tm_delete_all_snapshots() {
   fi
 
   local dates
-  dates="$(tmutil listlocalsnapshotdates 2>/dev/null | grep "-" || true)"
+  local snapshots
+  snapshots="$(tmutil listlocalsnapshotdates)" || return 1
+  dates="$(awk '/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}$/' <<< "${snapshots}")"
   if [[ -z "$dates" ]]; then
     log "No local snapshots found."
     return 0
   fi
+  local failures=0
   while IFS= read -r d; do
     [[ -n "$d" ]] || continue
-    sudo tmutil deletelocalsnapshots "$d" || true
+    sudo tmutil deletelocalsnapshots "$d" || failures=1
   done <<< "$dates"
+  return "${failures}"
 }
 
 dns_flush() {
@@ -369,8 +306,7 @@ dns_flush() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[DRY] sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder"
   else
-    sudo dscacheutil -flushcache
-    sudo killall -HUP mDNSResponder
+    sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
   fi
 }
 
@@ -379,9 +315,7 @@ spotlight_reindex() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[DRY] sudo mdutil -a -i off; sudo mdutil -a -i on; sudo mdutil -aE"
   else
-    sudo mdutil -a -i off || true
-    sudo mdutil -a -i on || true
-    sudo mdutil -aE || true
+    sudo mdutil -a -i off && sudo mdutil -a -i on && sudo mdutil -aE
   fi
 }
 
@@ -391,11 +325,12 @@ show_plan() {
   echo "  - User logs (>30 days):            $([[ $ACTION_USER_LOGS -eq 1 ]] && echo YES || echo NO)"
   echo "  - System logs (/Library/Logs):     $([[ $ACTION_SYSTEM_LOGS -eq 1 ]] && echo YES || echo NO)"
   echo "  - Targeted user caches:            $([[ $ACTION_USER_CACHES_TARGETED -eq 1 ]] && echo YES || echo NO)"
-  echo "  - iOS backups (>180 days):         $([[ $ACTION_IOS_BACKUPS -eq 1 ]] && echo YES || echo NO)"
+  echo "  - Old iOS backups to Trash:         $([[ $ACTION_IOS_BACKUPS -eq 1 ]] && echo YES || echo NO)"
   echo "  - Empty Trash:                     $([[ $ACTION_EMPTY_TRASH -eq 1 ]] && echo YES || echo NO)"
   echo "  - Homebrew cleanup:                $([[ $ACTION_BREW_CLEANUP -eq 1 ]] && echo YES || echo NO)"
   echo "  - Dev cleanup (Xcode etc.):        $([[ $ACTION_DEV_CLEAN -eq 1 ]] && echo YES || echo NO)"
   echo "  - Package manager caches:          $([[ $ACTION_PKG_CACHES -eq 1 ]] && echo YES || echo NO)"
+  echo "  - Maven local repository to Trash: $([[ $ACTION_MAVEN -eq 1 ]] && echo YES || echo NO)"
   echo "  - Time Machine thin snapshots:     $([[ $ACTION_TM_THIN -eq 1 ]] && echo YES || echo NO) (GB=$TM_THIN_GB)"
   echo "  - Time Machine delete ALL:         $([[ $ACTION_TM_DELETE_ALL -eq 1 ]] && echo YES || echo NO)"
   echo "  - DNS flush:                       $([[ $ACTION_DNS_FLUSH -eq 1 ]] && echo YES || echo NO)"
@@ -407,27 +342,21 @@ interactive_setup() {
   echo "Log file: $LOG_FILE"
   echo
 
-  if ask_yn "Do you want to start with a dry-run (shows what would be deleted, without deleting)?" 0; then
-    DRY_RUN=1
-  else
-    DRY_RUN=0
-  fi
-
-  echo
-  echo "Choose what to clean. Default choices are conservative."
+  echo "Choose which categories to preview. Applying changes requires a separate confirmation."
   echo
 
   # Core set (safe defaults)
   if ask_yn "Delete user log files older than 30 days (~/Library/Logs)?" 0; then ACTION_USER_LOGS=1; else ACTION_USER_LOGS=0; fi
-  if ask_yn "Delete old iOS backup folders older than 180 days (MobileSync/Backup)?" 0; then ACTION_IOS_BACKUPS=1; else ACTION_IOS_BACKUPS=0; fi
+  if ask_yn "Move iOS backups older than 180 days to Trash (keep each device’s newest backup)?" 1; then ACTION_IOS_BACKUPS=1; else ACTION_IOS_BACKUPS=0; fi
   if ask_yn "Clean targeted safe caches (Safari/WebKit + common caches)?" 0; then ACTION_USER_CACHES_TARGETED=1; else ACTION_USER_CACHES_TARGETED=0; fi
   if ask_yn "Empty Trash?" 1; then ACTION_EMPTY_TRASH=1; else ACTION_EMPTY_TRASH=0; fi
 
   echo
   echo "Optional (can free more space):"
   if ask_yn "Run Homebrew cleanup (brew cleanup --prune=all)?" 1; then ACTION_BREW_CLEANUP=1; else ACTION_BREW_CLEANUP=0; fi
-  if ask_yn "Clean development artifacts (Xcode DerivedData/Archives/Simulator caches)?" 1; then ACTION_DEV_CLEAN=1; else ACTION_DEV_CLEAN=0; fi
+  if ask_yn "Clean rebuildable developer caches (keeps Xcode Archives)?" 1; then ACTION_DEV_CLEAN=1; else ACTION_DEV_CLEAN=0; fi
   if ask_yn "Clean package manager caches (npm/yarn/pnpm/pip/cargo/gradle)?" 1; then ACTION_PKG_CACHES=1; else ACTION_PKG_CACHES=0; fi
+  if ask_yn "Move Maven's local repository to Trash? Locally built artifacts may be stored there." 1; then ACTION_MAVEN=1; else ACTION_MAVEN=0; fi
 
   echo
   echo "System Data / Time Machine snapshots (often helps when 'System Data' is large):"
@@ -468,76 +397,92 @@ determine_if_sudo_needed() {
   if [[ $ACTION_DNS_FLUSH -eq 1 || $ACTION_SPOTLIGHT_REINDEX -eq 1 ]]; then NEED_SUDO=1; fi
 }
 
-run_plan() {
-  local home="$1"
-
-  log "Running plan..."
-  log "$(human_df)"
-
-  if [[ $ACTION_USER_LOGS -eq 1 ]]; then cleanup_user_logs "$home"; fi
-  if [[ $ACTION_SYSTEM_LOGS -eq 1 ]]; then cleanup_system_logs; fi
-  if [[ $ACTION_IOS_BACKUPS -eq 1 ]]; then cleanup_ios_backups "$home"; fi
-  if [[ $ACTION_USER_CACHES_TARGETED -eq 1 ]]; then cleanup_user_caches_targeted "$home"; fi
-  if [[ $ACTION_BREW_CLEANUP -eq 1 ]]; then homebrew_cleanup; fi
-  if [[ $ACTION_DEV_CLEAN -eq 1 ]]; then dev_cleanup "$home"; fi
-  if [[ $ACTION_PKG_CACHES -eq 1 ]]; then pkg_cache_cleanup "$home"; fi
-  if [[ $ACTION_TM_THIN -eq 1 && $TM_THIN_GB -gt 0 ]]; then tm_thin_snapshots; fi
-  if [[ $ACTION_TM_DELETE_ALL -eq 1 ]]; then tm_delete_all_snapshots; fi
-  if [[ $ACTION_EMPTY_TRASH -eq 1 ]]; then empty_trash "$home"; fi
-  if [[ $ACTION_DNS_FLUSH -eq 1 ]]; then dns_flush; fi
-  if [[ $ACTION_SPOTLIGHT_REINDEX -eq 1 ]]; then spotlight_reindex; fi
-
-  log "$(human_df)"
-  log "Completed."
-  log "Log: $LOG_FILE"
+# @description Record a failed cleanup category without losing results from the others.
+run_cleanup_step() {
+  local label="$1"
+  shift
+  if ! "$@"; then
+    cleanup_failures+=("${label}")
+    warn "Failed: ${label}. Review the command output above."
+  fi
 }
 
-# ---------- main ----------
-main() {
-  is_macos || die "This script is for macOS only."
+# @description Run the selected categories, emptying existing Trash before adding recoverable files.
+run_plan() {
+  local home="$1"
+  local cleanup_failures=()
+  log "$(human_df)"
 
+  if [[ $ACTION_EMPTY_TRASH -eq 1 ]]; then run_cleanup_step "Empty existing Trash" empty_trash "$home"; fi
+  if [[ $ACTION_USER_LOGS -eq 1 ]]; then run_cleanup_step "User logs" cleanup_user_logs "$home"; fi
+  if [[ $ACTION_SYSTEM_LOGS -eq 1 ]]; then run_cleanup_step "System logs" cleanup_system_logs; fi
+  if [[ $ACTION_IOS_BACKUPS -eq 1 ]]; then run_cleanup_step "iOS backups" cleanup_ios_backups "$home"; fi
+  if [[ $ACTION_USER_CACHES_TARGETED -eq 1 ]]; then run_cleanup_step "User caches" cleanup_user_caches_targeted "$home"; fi
+  if [[ $ACTION_BREW_CLEANUP -eq 1 ]]; then run_cleanup_step "Homebrew cleanup" homebrew_cleanup; fi
+  if [[ $ACTION_DEV_CLEAN -eq 1 ]]; then run_cleanup_step "Developer caches" dev_cleanup "$home"; fi
+  if [[ $ACTION_PKG_CACHES -eq 1 ]]; then run_cleanup_step "Package manager caches" pkg_cache_cleanup "$home"; fi
+  if [[ $ACTION_MAVEN -eq 1 ]]; then run_cleanup_step "Maven repository" run_file_cleanup maven-repository "$home"; fi
+  if [[ $ACTION_TM_THIN -eq 1 && $TM_THIN_GB -gt 0 ]]; then run_cleanup_step "Thin snapshots" tm_thin_snapshots; fi
+  if [[ $ACTION_TM_DELETE_ALL -eq 1 ]]; then run_cleanup_step "Delete snapshots" tm_delete_all_snapshots; fi
+  if [[ $ACTION_DNS_FLUSH -eq 1 ]]; then run_cleanup_step "Flush DNS" dns_flush; fi
+  if [[ $ACTION_SPOTLIGHT_REINDEX -eq 1 ]]; then run_cleanup_step "Reindex Spotlight" spotlight_reindex; fi
+
+  log "$(human_df)"
+  log "Log: $LOG_FILE"
+  if [[ "${#cleanup_failures[@]}" -gt 0 ]]; then
+    printf 'Finished with errors in:\n' >&2
+    printf '  - %s\n' "${cleanup_failures[@]}" >&2
+    return 1
+  fi
+  log "Completed."
+}
+
+# @description Preview every selection before accepting an explicit request to apply it.
+main() {
+  local preview_only=0
+  case "${1:-}" in
+    --dry-run) preview_only=1 ;;
+    -h | --help)
+      printf '%s\n' 'Usage: macos-debloat.sh [--dry-run]' \
+        'Choose cleanup categories interactively, review the preview, and explicitly approve any changes.' \
+        'With --dry-run, exit after the preview.'
+      return 0
+      ;;
+    "") ;;
+    *)
+      printf 'Unknown option: %s. Run with --help.\n' "$1" >&2
+      return 2
+      ;;
+  esac
+  if [[ "$#" -gt 1 ]]; then
+    printf 'Too many arguments. Run with --help.\n' >&2
+    return 2
+  fi
+  if ! is_macos || is_privileged || [[ ! -t 0 || ! -t 1 ]]; then
+    printf '%s\n' 'Run this tool in a macOS terminal as your normal user.' >&2
+    return 1
+  fi
+  LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/macos-debloat.XXXXXX")"
   interactive_setup
 
   local info user home
   info="$(get_target_user_and_home)"
   user="${info%%|*}"
-  home="${info##*|}"
-
-  echo
-  echo "Target user: $user"
-  echo "Target home: $home"
-  echo
-
+  home="${info#*|}"
+  printf '\nTarget: %s (%s)\n\n' "${user}" "${home}"
   show_plan
-  echo
+  printf '\nPreviewing your choices. Your files will stay in place.\n'
+  run_plan "${home}"
 
-  if [[ $DRY_RUN -eq 1 ]]; then
-    echo "You are about to run a DRY-RUN (no deletions)."
-  else
-    echo "You are about to APPLY changes (files will be deleted)."
+  if [[ "${preview_only}" -eq 1 ]] ||
+    ! ask_yn "Apply this plan? Some selected items may be permanently deleted." 1; then
+    printf '\nFinished after preview. No changes applied.\n'
+    return 0
   fi
-
-  if ! ask_yn "Continue?" 0; then
-    echo "Aborted."
-    exit 0
-  fi
-
+  DRY_RUN=0
   determine_if_sudo_needed
   ensure_sudo
-
-  run_plan "$home"
-
-  if [[ $DRY_RUN -eq 1 ]]; then
-    echo
-    if ask_yn "Dry-run complete. Do you want to APPLY the same plan now (perform deletions)?" 1; then
-      DRY_RUN=0
-      determine_if_sudo_needed
-      ensure_sudo
-      run_plan "$home"
-    else
-      echo "Finished after dry-run. No changes applied."
-    fi
-  fi
+  run_plan "${home}"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

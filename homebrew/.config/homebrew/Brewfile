@@ -1,3 +1,4 @@
+# Defines the applications and tools the guided setup can install on a Mac.
 # ==============================================================================
 # BREW
 # ==============================================================================
@@ -11,8 +12,11 @@ brew "gh"
 brew "git-delta"
 # General-purpose scripting language
 brew "php"
-# Programming language designed for robustness, optimality, and clarity
-brew "zig"
+# Rust toolchain manager; the installer provisions stable and developer components
+brew "rustup"
+# Build-system and library metadata support for crates with native dependencies
+brew "cmake"
+brew "pkgconf"
 # Highly capable, feature-rich programming language
 brew "perl"
 # Open source programming language to build simple/reliable/efficient software
@@ -31,6 +35,8 @@ brew "gradle"
 brew "mise"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
+# Display system information in the terminal
+brew "fastfetch"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Simple, fast and user-friendly alternative to find
@@ -45,8 +51,6 @@ brew "opencode-v2"
 # Long-term memory for AI coding agents
 tap "akitaonrails/tap"
 brew "akitaonrails/tap/ai-memory"
-# CLI proxy to minimize LLM token consumption
-brew "rtk"
 
 
 # ==============================================================================
@@ -74,8 +78,10 @@ cask "grok-bot"
 cask "codex"
 # Binary releases of VS Code without MS branding/telemetry/licensing
 cask "vscodium"
-# AI code editor
-cask "cursor"
+# AI code editor, formerly Cursor
+cask "grok-build-app"
+# Grok Build terminal coding agent
+cask "grok-build"
 # Run local language models on Apple Silicon
 cask "lm-studio" if Hardware::CPU.arm?
 # Local speech-to-text dictation
@@ -86,9 +92,7 @@ cask "dbeaver-community"
 cask "docker-desktop"
 # Open-source software for live streaming and screen recording
 cask "obs"
-# Screenshot measurement and annotation tool
-cask "shottr"
-# Enable Windows-like alt-tab
-cask "alt-tab"
+# Menu bar toolkit for keep-awake, system monitoring, and volume mixing
+cask "vorssaint" if Hardware::CPU.arm?
 # Free cross-platform office suite, fresh version
 cask "libreoffice"

@@ -1,8 +1,10 @@
 #!/usr/bin/env bats
+# Guards the cleanup command against unintended deletion and sourcing side effects.
+
 # shellcheck disable=SC2016,SC2154
 
 setup() {
-  PROJECT_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." >/dev/null 2>&1 && pwd)"
+  PROJECT_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." > /dev/null 2>&1 && pwd)"
   DEBLOAT_SCRIPT="${PROJECT_ROOT}/scripts/scripts/macos-debloat.sh"
   local physical_tmpdir
   physical_tmpdir="$(cd -P "${BATS_TEST_TMPDIR}" && pwd -P)"
@@ -194,7 +196,7 @@ function empty_trash_does_not_follow_a_rebound_trash_path_during_deletion { #@te
   mkdir -p "${TEST_HOME}/.Trash" "${outside_dir}" "${fake_bin}"
   touch "${TEST_HOME}/.Trash/keep-me" "${outside_dir}/keep-me"
   # Rebind only when find dispatches rm, after it has enumerated the child.
-  cat >"${fake_bin}/rm" <<'EOF'
+  cat > "${fake_bin}/rm" << 'EOF'
 #!/bin/bash
 set -eu
 if [[ ! -e "${REBIND_MARKER}" ]]; then
@@ -239,4 +241,29 @@ function empty_trash_rejects_a_symlinked_trash_without_deleting { #@test
   [ "${status}" -ne 0 ]
   [ -L "${TEST_HOME}/.Trash" ]
   [ -e "${trash_target}/keep-me" ]
+}
+
+function help_explains_the_required_preview_without_a_tty { #@test
+  run /bin/bash "${DEBLOAT_SCRIPT}" --help
+
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"review the preview, and explicitly approve"* ]]
+}
+
+function empty_trash_runs_before_recoverable_backups_are_added { #@test
+  run /bin/bash -c '
+    source "$1"
+    initialize_defaults
+    LOG_FILE="$2"
+    ACTION_EMPTY_TRASH=1
+    ACTION_IOS_BACKUPS=1
+    ACTION_USER_LOGS=0
+    ACTION_USER_CACHES_TARGETED=0
+    empty_trash() { printf "%s\n" FIRST_EMPTY_TRASH; }
+    cleanup_ios_backups() { printf "%s\n" THEN_TRASH_BACKUPS; }
+    run_plan /nonexistent
+  ' _ "${DEBLOAT_SCRIPT}" "${TEST_LOG}"
+
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *FIRST_EMPTY_TRASH*THEN_TRASH_BACKUPS* ]]
 }

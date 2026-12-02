@@ -1,0 +1,2 @@
+# Records extensions needed by Grok Build desktop, including its Gruvbox theme.
+jdinhlife.gruvbox

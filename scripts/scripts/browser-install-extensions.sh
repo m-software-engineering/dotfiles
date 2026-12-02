@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
+# Opens approved Chrome Web Store pages for a manual extension restore.
 set -euo pipefail
-
-# scripts/browser-install-extensions.sh
-#
-# Opens Chrome Web Store pages in Chrome for manual installation.
 
 DOTFILES_DIR="${DOTFILES_DIR:-"$HOME/dotfiles"}"
 if [[ -z "${URLS_FILE:-}" ]]; then
@@ -23,11 +20,14 @@ ans=""
 read -r -p "Open extension pages from $URLS_FILE in Google Chrome? [y/N] " ans || true
 ans="${ans:-N}"
 case "$ans" in
-  y|Y|[yY][eE][sS]) ;;
-  *) echo "Aborted."; exit 0 ;;
+  y | Y | [yY][eE][sS]) ;;
+  *)
+    echo "Aborted."
+    exit 0
+    ;;
 esac
 
-if ! command -v open >/dev/null 2>&1; then
+if ! command -v open > /dev/null 2>&1; then
   echo "'open' command not found (this script is for macOS)."
   exit 1
 fi

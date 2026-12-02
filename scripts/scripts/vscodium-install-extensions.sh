@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
+# Synchronizes managed editor extensions and preserves already-installed versions.
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-"$HOME/dotfiles"}"
 EXTENSIONS_FILE="${EXTENSIONS_FILE:-"$DOTFILES_DIR/vscodium/vscodium-extensions.txt"}"
+# The Grok Build wrapper reuses this synchronizer with its own CLI and manifest.
+EDITOR_CLI="${EDITOR_CLI:-codium}"
+EDITOR_NAME="${EDITOR_NAME:-VSCodium}"
 
 # Trims surrounding whitespace and a trailing carriage return from a manifest line.
 trim_extension_line() {
@@ -22,13 +26,13 @@ is_valid_extension_id() {
 extension_is_installed() {
   local extension_id="${1}"
   local installed_extensions="${2}"
-  grep -Fqix -- "${extension_id}" <<<"${installed_extensions}"
+  grep -Fqix -- "${extension_id}" <<< "${installed_extensions}"
 }
 
 # Lists installed extensions and translates CLI failure into an actionable error.
 list_installed_extensions() {
-  if ! codium --list-extensions; then
-    printf 'Unable to list installed VSCodium extensions.\n' >&2
+  if ! "${EDITOR_CLI}" --list-extensions; then
+    printf 'Unable to list installed %s extensions.\n' "${EDITOR_NAME}" >&2
     return 1
   fi
 }
@@ -64,7 +68,7 @@ install_extensions() {
     fi
 
     printf 'Installing: %s\n' "${extension_id}"
-    if codium --install-extension "${extension_id}"; then
+    if "${EDITOR_CLI}" --install-extension "${extension_id}"; then
       installed_count=$((installed_count + 1))
       installed_extensions="$(list_installed_extensions)" || return 1
     else
@@ -72,7 +76,7 @@ install_extensions() {
       failed_count=$((failed_count + 1))
       failed_extensions="${failed_extensions}${failed_extensions:+, }${extension_id}"
     fi
-  done <"${EXTENSIONS_FILE}"
+  done < "${EXTENSIONS_FILE}"
 
   printf 'Extension summary: installed=%d skipped=%d failed=%d\n' \
     "${installed_count}" "${skipped_count}" "${failed_count}"
@@ -83,7 +87,7 @@ install_extensions() {
   fi
 }
 
-# Validates prerequisites and synchronizes required VSCodium extensions.
+# Validates prerequisites and synchronizes required editor extensions.
 main() {
   if [[ ! -f "${EXTENSIONS_FILE}" ]]; then
     printf 'Extensions file not found: %s\n' "${EXTENSIONS_FILE}" >&2
@@ -91,8 +95,9 @@ main() {
     return 1
   fi
 
-  if ! command -v codium >/dev/null 2>&1; then
-    printf "'codium' command not found. Install VSCodium and ensure 'codium' is in PATH.\n" >&2
+  if ! command -v "${EDITOR_CLI}" > /dev/null 2>&1; then
+    printf "'%s' command not found. Install %s and ensure '%s' is in PATH.\n" \
+      "${EDITOR_CLI}" "${EDITOR_NAME}" "${EDITOR_CLI}" >&2
     return 1
   fi
 

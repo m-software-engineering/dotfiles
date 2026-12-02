@@ -1,3 +1,4 @@
+// Reproduces the VSCodium theme and editor preferences when the package is stowed.
 {
   // Editor Appearance and Layout Settings
   "editor.fontSize": 13,
@@ -35,8 +36,19 @@
   "files.autoSave": "onFocusChange",
 
   // Workbench and UI Customizations
-  "workbench.colorTheme": "Catppuccin Latte",
-  "workbench.preferredLightColorTheme": "Catppuccin Latte",
+  "workbench.colorTheme": "Gruvbox Dark Medium",
+  "workbench.preferredDarkColorTheme": "Gruvbox Dark Medium",
+  "window.autoDetectColorScheme": false,
+  "workbench.colorCustomizations": {
+    "focusBorder": "#fb4934",
+    "progressBar.background": "#fb4934",
+    "button.background": "#fb4934",
+    "button.foreground": "#282828",
+    "button.hoverBackground": "#fe8019",
+    "tab.activeBorderTop": "#fb4934",
+    "activityBar.activeBorder": "#fb4934",
+    "terminalCursor.foreground": "#fb4934"
+  },
   "workbench.iconTheme": "material-icon-theme",
   "workbench.activityBar.location": "top",
   "workbench.sideBar.location": "left",

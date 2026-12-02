@@ -1,3 +1,4 @@
+# Makes the Codex theme, model options and MCP integrations reproducible.
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
 web_search = "live"
@@ -6,6 +7,7 @@ model = "gpt-6-astra"
 model_reasoning_effort = "high"
 
 [tui]
+theme = "gruvbox-dark"
 # Keep the TUI expressive while avoiding continuous activity updates in the title bar.
 animations = true
 terminal_title = ["project-name"]
@@ -21,8 +23,9 @@ args = ["-y", "@playwright/mcp@0.0.82"]
 startup_timeout_sec = 120
 
 [mcp_servers.context7]
-url = "https://mcp.context7.com/mcp"
-bearer_token_env_var = "CONTEXT7_API_KEY"
+command = "/bin/bash"
+args = ["-c", 'exec /bin/bash "$HOME/scripts/context7-mcp.sh"']
+startup_timeout_sec = 120
 
 [mcp_servers.figma]
 url = "https://mcp.figma.com/mcp"

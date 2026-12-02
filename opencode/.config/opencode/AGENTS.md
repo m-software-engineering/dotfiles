@@ -1,3 +1,4 @@
+<!-- Carries shared coding guidance into OpenCode installations managed by these dotfiles. -->
 ---
 name: AGENTS.md
 description: Overall best practices on Software Engineering for all projects that you'll be working on.

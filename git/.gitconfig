@@ -1,3 +1,4 @@
+# Standardizes Git identity, editing, history and Gruvbox diff defaults across Macs.
 # ==============================================================================
 # 1. IDENTITY & CORE SYSTEM
 # ==============================================================================
@@ -9,29 +10,29 @@
     defaultBranch = main
 
 [core]
-    excludesfile = ~/.gitignore
+    excludesfile = ~/.config/git/ignore
     attributesfile = ~/.gitattributes
     pager = delta
     editor = codium --wait
 
 [delta]
-    light = true
+    dark = true
     navigate = true
     line-numbers = true
-    syntax-theme = ansi
-    plus-style = syntax "#cce1cd"
-    plus-emph-style = syntax "#b2d5ae"
-    minus-style = syntax "#e9c4cf"
-    minus-emph-style = syntax "#e5a2b3"
-    file-style = "#8839ef" bold
-    file-decoration-style = "#8839ef" ul
+    syntax-theme = gruvbox-dark
+    plus-style = syntax "#32361a"
+    plus-emph-style = syntax "#454d20"
+    minus-style = syntax "#3c2421"
+    minus-emph-style = syntax "#5a2b27"
+    file-style = "#fb4934" bold
+    file-decoration-style = "#fb4934" ul
     hunk-header-style = syntax bold
-    hunk-header-decoration-style = "#8839ef" ul
-    line-numbers-minus-style = "#d20f39"
-    line-numbers-plus-style = "#40a02b"
-    line-numbers-zero-style = "#9ca0b0"
+    hunk-header-decoration-style = "#fb4934" ul
+    line-numbers-minus-style = "#fb4934"
+    line-numbers-plus-style = "#b8bb26"
+    line-numbers-zero-style = "#928374"
     zero-style = syntax
-    whitespace-error-style = "#d20f39" reverse
+    whitespace-error-style = "#fb4934" reverse
 
 [help]
     # Fixes typos immediately (e.g., 'git stats' -> 'git status') after a prompt.

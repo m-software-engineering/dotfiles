@@ -1,67 +1,50 @@
+-- Reproduces the terminal layout, Gruvbox palette, opacity and input behavior.
 local wezterm = require("wezterm")
 
 local config = wezterm.config_builder()
 
--- Catppuccin Latte: https://github.com/catppuccin/catppuccin
--- ANSI mapping matches the official catppuccin/wezterm Latte port.
-local latte = {
-  rosewater = "#dc8a78",
-  flamingo = "#dd7878",
-  pink = "#ea76cb",
-  mauve = "#8839ef",
-  red = "#d20f39",
-  peach = "#fe640b",
-  yellow = "#df8e1d",
-  green = "#40a02b",
-  teal = "#179299",
-  blue = "#1e66f5",
-  text = "#4c4f69",
-  subtext1 = "#5c5f77",
-  subtext0 = "#6c6f85",
-  overlay0 = "#9ca0b0",
-  surface2 = "#acb0be",
-  surface1 = "#bcc0cc",
-  surface0 = "#ccd0da",
-  crust = "#dce0e8",
-  mantle = "#e6e9ef",
-  base = "#eff1f5",
+-- Gruvbox Dark, medium contrast: https://github.com/morhetz/gruvbox
+local gruvbox = {
+  bg = "#282828",
+  bg_hard = "#1d2021",
+  bg1 = "#3c3836",
+  bg2 = "#504945",
+  bg3 = "#665c54",
+  gray = "#928374",
+  fg = "#ebdbb2",
+  fg0 = "#fbf1c7",
+  red = "#fb4934",
+  green = "#b8bb26",
+  yellow = "#fabd2f",
+  blue = "#83a598",
+  purple = "#d3869b",
+  aqua = "#8ec07c",
+  orange = "#fe8019",
 }
 
 config.color_schemes = {
-  ["Catppuccin Latte"] = {
-    foreground = latte.text,
-    background = latte.base,
-    cursor_bg = latte.rosewater,
-    cursor_fg = latte.base,
-    cursor_border = latte.rosewater,
-    selection_fg = latte.text,
-    selection_bg = latte.surface2,
-    scrollbar_thumb = latte.surface2,
-    split = latte.overlay0,
-    compose_cursor = latte.flamingo,
+  ["Gruvbox Dark"] = {
+    foreground = gruvbox.fg,
+    background = gruvbox.bg,
+    cursor_bg = gruvbox.red,
+    cursor_fg = gruvbox.bg,
+    cursor_border = gruvbox.red,
+    selection_fg = gruvbox.fg0,
+    selection_bg = gruvbox.bg2,
+    scrollbar_thumb = gruvbox.bg3,
+    split = gruvbox.gray,
+    compose_cursor = gruvbox.orange,
     ansi = {
-      latte.subtext1,
-      latte.red,
-      latte.green,
-      latte.yellow,
-      latte.blue,
-      latte.pink,
-      latte.teal,
-      latte.surface2,
+      "#282828", "#cc241d", "#98971a", "#d79921",
+      "#458588", "#b16286", "#689d6a", "#a89984",
     },
     brights = {
-      latte.subtext0,
-      latte.red,
-      latte.green,
-      latte.yellow,
-      latte.blue,
-      latte.pink,
-      latte.teal,
-      latte.surface1,
+      gruvbox.gray, gruvbox.red, gruvbox.green, gruvbox.yellow,
+      gruvbox.blue, gruvbox.purple, gruvbox.aqua, gruvbox.fg,
     },
   },
 }
-config.color_scheme = "Catppuccin Latte"
+config.color_scheme = "Gruvbox Dark"
 
 config.font = wezterm.font_with_fallback({
   { family = "FiraCode Nerd Font", weight = "Regular" },
@@ -106,33 +89,33 @@ config.window_frame = {
     { family = "Fira Code", weight = "Medium" },
   }),
   font_size = 12.0,
-  active_titlebar_bg = latte.crust,
-  inactive_titlebar_bg = latte.mantle,
+  active_titlebar_bg = gruvbox.bg_hard,
+  inactive_titlebar_bg = gruvbox.bg1,
 }
 
 config.colors = {
   tab_bar = {
-    background = latte.crust,
+    background = gruvbox.bg_hard,
     active_tab = {
-      bg_color = latte.mauve,
-      fg_color = latte.base,
+      bg_color = gruvbox.red,
+      fg_color = gruvbox.bg,
       intensity = "Bold",
     },
     inactive_tab = {
-      bg_color = latte.mantle,
-      fg_color = latte.text,
+      bg_color = gruvbox.bg1,
+      fg_color = gruvbox.fg,
     },
     inactive_tab_hover = {
-      bg_color = latte.base,
-      fg_color = latte.text,
+      bg_color = gruvbox.bg,
+      fg_color = gruvbox.fg,
     },
     new_tab = {
-      bg_color = latte.surface0,
-      fg_color = latte.text,
+      bg_color = gruvbox.bg1,
+      fg_color = gruvbox.fg,
     },
     new_tab_hover = {
-      bg_color = latte.surface1,
-      fg_color = latte.text,
+      bg_color = gruvbox.bg2,
+      fg_color = gruvbox.fg,
     },
   },
 }

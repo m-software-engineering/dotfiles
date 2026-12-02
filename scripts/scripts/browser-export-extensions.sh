@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
+# Exports installed Chrome extensions so the secondary browser can be restored on a new Mac.
 set -euo pipefail
-
-# scripts/browser-export-extensions.sh
-#
-# Exports Chrome extension IDs and Web Store URLs for manual restoration.
 
 DOTFILES_DIR="${DOTFILES_DIR:-"$HOME/dotfiles"}"
 BROWSER_DIR="$DOTFILES_DIR/browser/browser/chrome"
@@ -26,7 +23,7 @@ discover_profiles() {
     return 0
   fi
   # Profiles have Preferences file; extension dirs live under Extensions/
-  find "$root" -maxdepth 1 -type d \( -name "Default" -o -name "Profile *" \) -print 2>/dev/null
+  find "$root" -maxdepth 1 -type d \( -name "Default" -o -name "Profile *" \) -print 2> /dev/null
 }
 
 extract_ext_ids_from_profile() {
@@ -35,9 +32,9 @@ extract_ext_ids_from_profile() {
   [ -d "$ext_dir" ] || return 0
 
   # Each first-level folder name under Extensions/ is the extension ID.
-  find "$ext_dir" -maxdepth 1 -mindepth 1 -type d -print 2>/dev/null \
-    | awk -F/ '{print $NF}' \
-    | grep -E '^[a-p]{32}$' || true
+  find "$ext_dir" -maxdepth 1 -mindepth 1 -type d -print 2> /dev/null |
+    awk -F/ '{print $NF}' |
+    grep -E '^[a-p]{32}$' || true
 }
 
 : > "$OUT_LOG"
@@ -64,10 +61,16 @@ for prof in "${profiles[@]}"; do
   extract_ext_ids_from_profile "$prof" >> "$tmp_ids"
 done
 
-sort -u "$tmp_ids" > "$OUT_IDS"
-awk '{print "https://chromewebstore.google.com/detail/" $1}' "$OUT_IDS" > "$OUT_URLS"
+{
+  printf '%s\n' '# Records installed Chromium extension IDs so the inventory can be compared or regenerated.'
+  LC_ALL=C sort -u "$tmp_ids"
+} > "$OUT_IDS"
+{
+  printf '%s\n' '# Lists Chrome Web Store links for restoring extensions in the secondary browser.'
+  awk '!/^#/ {print "https://chromewebstore.google.com/detail/" $1}' "$OUT_IDS"
+} > "$OUT_URLS"
 
-count_ids="$(wc -l < "$OUT_IDS" | tr -d ' ')"
+count_ids="$(awk '!/^#/ {count++} END {print count+0}' "$OUT_IDS")"
 log "Export complete."
 log "Found $count_ids extension IDs."
 log "Wrote:"

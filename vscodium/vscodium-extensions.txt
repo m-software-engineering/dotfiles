@@ -1,4 +1,5 @@
-Catppuccin.catppuccin-vsc
+# Lists the extensions needed for the VSCodium development and theme setup.
+jdinhlife.gruvbox
 dbaeumer.vscode-eslint
 docker.docker
 esbenp.prettier-vscode
@@ -18,6 +19,7 @@ pkief.material-icon-theme
 qwtel.sqlite-viewer
 redhat.java
 redhat.vscode-yaml
+rust-lang.rust-analyzer
 streetsidesoftware.code-spell-checker
 streetsidesoftware.code-spell-checker-portuguese-brazilian
 sumneko.lua

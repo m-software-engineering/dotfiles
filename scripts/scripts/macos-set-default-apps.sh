@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+# Provides a stable command for previewing and applying native file associations.
 set -euo pipefail
 
 # Document the wrapper's options without requiring Swift.
 usage() {
-  cat <<'HELP'
+  cat << 'HELP'
 Usage: macos-set-default-apps.sh [--dry-run]
 
 Sets Safari as the default browser, Preview for PDFs, and WezTerm for shell
@@ -13,11 +14,11 @@ HELP
 }
 
 case "${1:-}" in
-  -h|--help)
+  -h | --help)
     usage
     exit 0
     ;;
-  --dry-run|"")
+  --dry-run | "")
     if [[ "$#" -gt 1 ]]; then
       usage >&2
       exit 2
@@ -30,7 +31,7 @@ case "${1:-}" in
     ;;
 esac
 
-if ! command -v swift >/dev/null 2>&1; then
+if ! command -v swift > /dev/null 2>&1; then
   printf 'Swift not found. Install the Xcode Command Line Tools and try again.\n' >&2
   exit 1
 fi

@@ -1,3 +1,4 @@
+# Lists Chrome Web Store links for restoring extensions in the secondary browser.
 https://chromewebstore.google.com/detail/jhjnalhegpceacdhbplhnakmkdliaddd
 https://chromewebstore.google.com/detail/abocjojdmemdpiffeadpdnicnlhcndcg
 https://chromewebstore.google.com/detail/efbjojhplkelaegfbieplglfidafgoka

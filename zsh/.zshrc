@@ -1,3 +1,4 @@
+# Sets up the interactive shell, tool discovery and the terminal color palette.
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -58,19 +59,19 @@ HIST_STAMPS="%Y-%m-%d %H:%M:%S"
 plugins=(git fzf zsh-interactive-cd colored-man-pages command-not-found zsh-completions zsh-autosuggestions)
 
 export FZF_DEFAULT_OPTS="\
-  --color=bg:#eff1f5,fg:#4c4f69,hl:#8839ef \
-  --color=bg+:#ccd0da,fg+:#4c4f69,hl+:#40a02b \
-  --color=info:#1e66f5,prompt:#8839ef,pointer:#40a02b \
-  --color=marker:#ea76cb,spinner:#fe640b,header:#6c6f85"
+  --color=bg:#282828,fg:#ebdbb2,hl:#fb4934 \
+  --color=bg+:#3c3836,fg+:#fbf1c7,hl+:#fb4934 \
+  --color=info:#83a598,prompt:#fb4934,pointer:#fe8019 \
+  --color=marker:#b8bb26,spinner:#fabd2f,header:#a89984"
 
 source $ZSH/oh-my-zsh.sh
 
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6c6f85"
-ZSH_THEME_GIT_PROMPT_PREFIX="%F{#6c6f85}git:%f%F{#fe640b}"
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#928374"
+ZSH_THEME_GIT_PROMPT_PREFIX="%F{#928374}git:%f%F{#fe8019}"
 ZSH_THEME_GIT_PROMPT_SUFFIX="%f "
-ZSH_THEME_GIT_PROMPT_DIRTY="%F{#d20f39}*%f"
+ZSH_THEME_GIT_PROMPT_DIRTY="%F{#fb4934}*%f"
 ZSH_THEME_GIT_PROMPT_CLEAN=""
-PROMPT=$'%F{#40a02b}%n@%m%f %F{#8839ef}%~%f %F{#6c6f85}%D{%H:%M:%S}%f $(git_prompt_info)\n%F{#8839ef}❯%f '
+PROMPT=$'%F{#b8bb26}%n@%m%f %F{#fb4934}%~%f %F{#928374}%D{%H:%M:%S}%f $(git_prompt_info)\n%F{#fb4934}❯%f '
 
 # User configuration
 
@@ -106,10 +107,17 @@ if [[ -f "$HOME/.local/bin/env" ]]; then
   . "$HOME/.local/bin/env"
 fi
 
-# Load installer-managed secrets without keeping credentials in dotfiles.
-if [[ -r "$HOME/.config/m-config/context7.env" ]]; then
-  . "$HOME/.config/m-config/context7.env"
+# Homebrew keeps rustup keg-only; expose its proxies and Cargo-installed tools.
+typeset -U path
+if [[ -n ${HOMEBREW_PREFIX:-} && -d "$HOMEBREW_PREFIX/opt/rustup/bin" ]]; then
+  path=("$HOMEBREW_PREFIX/opt/rustup/bin" $path)
+elif [[ -d /opt/homebrew/opt/rustup/bin ]]; then
+  path=(/opt/homebrew/opt/rustup/bin $path)
+elif [[ -d /usr/local/opt/rustup/bin ]]; then
+  path=(/usr/local/opt/rustup/bin $path)
 fi
+path+=("${CARGO_HOME:-$HOME/.cargo}/bin")
+export PATH
 
 # Activating MISE at the start of the zsh session
 if command -v mise >/dev/null 2>&1; then
@@ -121,6 +129,6 @@ setopt IGNORE_EOF
 
 # One-line stamp; skip panes too narrow to hold "m config".
 if [[ -o interactive && ${COLUMNS:-80} -ge 9 ]]; then
-  printf '\033[38;2;136;57;239mm config\033[0m\n'
+  printf '\033[38;2;251;73;52mm config\033[0m\n'
 fi
 

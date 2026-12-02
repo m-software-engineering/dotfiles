@@ -1,3 +1,4 @@
+# Records installed Chromium extension IDs so the inventory can be compared or regenerated.
 jhjnalhegpceacdhbplhnakmkdliaddd
 abocjojdmemdpiffeadpdnicnlhcndcg
 efbjojhplkelaegfbieplglfidafgoka

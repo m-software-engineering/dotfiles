@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Lets launchd run opted-in Homebrew maintenance in the user session on a repeatable schedule. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -8,8 +9,8 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>/bin/zsh</string>
-		<string>-lc</string>
-		<string>$HOME/.config/homebrew/homebrew-maintenance.sh</string>
+		<string>-c</string>
+		<string>exec "$HOME/.config/homebrew/homebrew-maintenance.sh"</string>
 	</array>
 
 	<key>StartCalendarInterval</key>

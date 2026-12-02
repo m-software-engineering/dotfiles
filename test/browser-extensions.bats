@@ -1,4 +1,6 @@
 #!/usr/bin/env bats
+# Tests Chrome inventory and restore behavior without launching the browser.
+
 # shellcheck disable=SC2154
 
 # Isolates browser profiles, manifests and any attempted app launch.
@@ -13,7 +15,7 @@ setup() {
   EXT_ID="abcdefghijklmnopabcdefghijklmnop"
   EXT_URL="https://chromewebstore.google.com/detail/${EXT_ID}"
   mkdir -p "${MANIFEST_DIR}" "${BIN_DIR}" "${HOME}"
-  cat > "${BIN_DIR}/open" <<'STUB'
+  cat > "${BIN_DIR}/open" << 'STUB'
 #!/bin/bash
 printf '%s\n' "$@" >> "${OPEN_CALLS}"
 exit "${OPEN_STATUS:-0}"
@@ -30,8 +32,8 @@ function export_reads_and_deduplicates_chrome_profiles { #@test
   run bash "${PROJECT_ROOT}/scripts/scripts/browser-export-extensions.sh"
 
   [ "${status}" -eq 0 ]
-  [ "$(cat "${MANIFEST_DIR}/extensions-ids.txt")" = "${EXT_ID}" ]
-  [ "$(cat "${MANIFEST_DIR}/extensions-urls.txt")" = "${EXT_URL}" ]
+  [ "$(sed -n '2,$p' "${MANIFEST_DIR}/extensions-ids.txt")" = "${EXT_ID}" ]
+  [ "$(sed -n '2,$p' "${MANIFEST_DIR}/extensions-urls.txt")" = "${EXT_URL}" ]
 }
 
 function restore_opens_the_generated_urls_only_in_chrome { #@test

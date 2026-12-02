@@ -1,0 +1,32 @@
+# Verifies the unified installer and dotfiles together on macOS before changes land.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install harness tools
+        run: brew bundle --file tools/Brewfile
+
+      - name: Run checks
+        run: make check
+
+
+      - name: Exercise the disposable Keychain
+        run: make check-keychain

@@ -1,3 +1,4 @@
+# Keeps text normalization and file treatment consistent across Git checkouts.
 # ==============================================================================
 # 1. GLOBAL LINE ENDING NORMALIZATION
 # ==============================================================================

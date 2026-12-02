@@ -1,0 +1,14 @@
+# Lists only the packages meant to be linked to the user's home, so tooling and documentation stay in the checkout.
+browser
+codex
+fastfetch
+git
+grok-build
+homebrew
+images
+opencode
+scripts
+ssh
+vscodium
+wezterm
+zsh

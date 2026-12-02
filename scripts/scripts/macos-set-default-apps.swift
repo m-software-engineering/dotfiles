@@ -1,3 +1,4 @@
+// Uses AppKit and Uniform Type Identifiers to set and verify the chosen handlers.
 import AppKit
 import UniformTypeIdentifiers
 

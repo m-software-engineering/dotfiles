@@ -1,0 +1,2 @@
+# Runs ShellCheck with Bash semantics for the scripts and their test fixtures.
+shell=bash

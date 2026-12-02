@@ -1,0 +1,8 @@
+# Adopts the terminal palette consistently in the Grok Build CLI.
+# Use the terminal's Gruvbox palette instead of an independent TUI palette.
+# https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/06-theming.md
+[ui]
+theme = "terminal"
+
+[features]
+terminal_theme = true

@@ -1,0 +1,6 @@
+# Keeps development and CI dependencies separate from the packages installed on a user's Mac.
+brew "bats-core"
+brew "lua"
+brew "shellcheck"
+brew "shfmt"
+brew "stow"

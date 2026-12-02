@@ -1,3 +1,4 @@
+<!-- Guides Safari restores through Apple’s supported UI so bookmarks and extension permissions stay user-controlled. -->
 # Safari setup
 
 ## Bookmarks

@@ -18,12 +18,10 @@
       "timeout": 120000
     },
     "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "headers": {
-        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
-      },
-      "enabled": true
+      "type": "local",
+      "command": ["/bin/bash", "-c", "exec /bin/bash \"$HOME/scripts/context7-mcp.sh\""],
+      "enabled": true,
+      "timeout": 120000
     },
     "figma": {
       "type": "remote",
