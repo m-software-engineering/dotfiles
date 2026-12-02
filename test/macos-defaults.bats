@@ -175,7 +175,7 @@ function combined_profiles_preserve_every_preference_from_the_previous_profile_o
     run_profile "${profile}" --no-restart
     [ "${status}" -eq 0 ]
   done
-  run sort "${DEFAULTS_CALLS}"
+  run env LC_ALL=C sort "${DEFAULTS_CALLS}"
   [ "${status}" -eq 0 ]
   diff -u <(sed '1d' "${PROJECT_ROOT}/test/fixtures/macos-defaults.txt") <(printf '%s\n' "${output}")
 }
