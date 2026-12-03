@@ -1,101 +1,106 @@
-<!-- Explica como instalar, atualizar e recuperar a configuração de um Mac com o m-config. -->
+<!-- Guia de instalação, atualização e recuperação do m-config em um Mac novo. -->
 # m-config · dotfiles para macOS
 
-O m-config configura um Mac pelo Terminal. Ele oferece os aplicativos do Brewfile, conecta arquivos de configuração com GNU Stow e pede confirmação para cada grupo de preferências. Você pode configurar todo o ambiente ou escolher só as partes que usa.
+Configure um Mac novo com seus aplicativos, ferramentas de desenvolvimento e preferências do macOS. O instalador mostra o que pode fazer e pede confirmação para cada etapa opcional. Você pode começar com poucos ajustes e voltar quando precisar de outros.
 
-## Instalar
+## Instalar em um Mac novo
 
-Abra o Terminal como seu usuário normal. Se o Mac pedir os Xcode Command Line Tools ao clonar o repositório, aceite a instalação e repita o comando.
+**1. Abra o Terminal.** Pressione **⌘ Espaço**, digite **Terminal** e pressione Enter. Use sua conta normal. O instalador pede a senha de administrador quando uma etapa precisa dela.
+
+**2. Baixe o repositório e veja a prévia.**
 
 ```sh
 git clone https://github.com/m-software-engineering/dotfiles.git "$HOME/dotfiles"
 cd "$HOME/dotfiles"
 ./install.sh --plan
+```
+
+Se o macOS pedir para instalar as **Ferramentas de Linha de Comando do Xcode** ao executar o Git, aceite, espere a instalação terminar e execute os comandos de novo. A prévia lista as etapas e os pacotes de configuração. Ela termina antes de instalar aplicativos ou gravar preferências.
+
+**3. Inicie a instalação guiada.**
+
+```sh
 ./install.sh
 ```
 
-`--plan` mostra as etapas sem gravar preferências, baixar pacotes ou solicitar credenciais. Na instalação guiada, pressione Enter para pular uma etapa opcional. O resumo identifica o que falhou e como tentar de novo. O código do instalador e os arquivos aplicados vêm do mesmo checkout. Para executar a versão de outro checkout compatível, veja `./install.sh --help`.
+Quando aparecer `[y/N]`, digite **y** e pressione Enter para aceitar. Pressione **Enter** para pular uma etapa opcional. Se você quiser manter o visual e o comportamento de um Mac novo, pule os perfis de preferências do macOS e a troca de apps padrão.
 
-O antigo instalador em `bash-scripts` foi incorporado aqui. Se você já usa estes dotfiles, entre **no checkout apontado pelos seus links atuais** e atualize a partir dele. Confira o destino com `ls -l ~/.zshrc ~/.gitconfig`.
+## O que aceitar na instalação
+
+| Quando o instalador perguntar sobre… | O que você está aceitando |
+| --- | --- |
+| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) é uma lista única que inclui Git, WezTerm, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Leia a lista antes de aprovar. |
+| **Oh My Zsh e plugins** | Prepara o shell usado pelo `.zshrc` deste repositório. Se quiser usar esse arquivo, instale o Oh My Zsh e os plugins de sugestões e completamento oferecidos. |
+| **Node.js e Rust** | São escolhas separadas. O instalador oferece Node.js LTS com mise e Rust estável com Cargo e ferramentas de desenvolvimento. |
+| **GNU Stow** | Cria links na sua pasta pessoal para as configurações do repositório. O instalador oferece o conjunto inteiro do [Stowfile](Stowfile) e mostra os caminhos antes de criar os links. Se já houver um arquivo no destino, leia a prévia antes de autorizar o backup. |
+| **Context7, extensões e manutenção do Homebrew** | São etapas separadas. Você pode configurar a chave do Context7, instalar extensões do VSCodium e do Grok Build desktop ou carregar a manutenção diária do Homebrew. |
+| **Preferências do macOS e apps padrão** | Cada perfil abaixo tem sua própria confirmação. A etapa de apps padrão oferece Safari para a web, Pré‑Visualização para PDFs e WezTerm para scripts de shell e executáveis Unix. O macOS pode pedir confirmação. |
+
+Se alguma etapa falhar, leia o resumo no fim da instalação. Ele indica o que falhou e como tentar de novo. Você pode rodar `./install.sh` novamente para retomar a configuração.
+
+## Preferências do macOS
+
+| Perfil | O que muda |
+| --- | --- |
+| [Aparência](scripts/scripts/macos-appearance.sh) | Modo escuro fixo, acento e seleção em vermelho, barras de rolagem ao rolar, Dock com ampliação e efeito **Escala** ao minimizar. O Finder usa a visualização por ícones e exibe extensões, barra de caminho, barra de status e caminho completo no título. Os ícones da mesa ficam ocultos e os widgets continuam visíveis. |
+| [Espaço de trabalho](scripts/scripts/macos-workspace.sh) | Finder prefere abas e busca na pasta atual. O aviso de mudança de extensão é desativado e o de esvaziar a Lixeira fica ativo. O Dock se oculta automaticamente e aparece sem atraso. O Organizador Visual (Stage Manager) fica desativado. |
+| [Trackpad](scripts/scripts/macos-trackpad.sh) | Configura os gestos, o arraste com três dedos, a rolagem natural, o Force Click e a velocidade do ponteiro. |
+| [Digitação](scripts/scripts/macos-typing.sh) | Ativa maiúsculas automáticas e ponto ao pressionar espaço duas vezes. |
+| [Documentos e capturas](scripts/scripts/macos-documents.sh) | Prefere salvar documentos novos localmente, evita arquivos `.DS_Store` em volumes de rede e USB e usa PNG com sombras nas capturas. A pasta de destino das capturas volta ao padrão. |
+
+O perfil de Aparência usa os ajustes de animação e arredondamento existentes no macOS. Para conferir um perfil individualmente, rode o script com `--dry-run` na pasta do repositório. Por exemplo, `./scripts/scripts/macos-appearance.sh --dry-run`. Para aplicar o perfil escolhido, execute o mesmo comando sem `--dry-run`.
+
+## Depois de instalar
+
+- **Terminal e Git.** Abra uma janela nova para carregar as configurações do shell. Confira o nome e o e-mail em [`git/.gitconfig`](git/.gitconfig) antes de fazer seu primeiro commit. O arquivo traz a identidade do autor do repositório e usa Delta para exibir diffs e VSCodium como editor.
+- **Safari.** Se você usa iCloud, aguarde seus favoritos sincronizarem antes de importar o arquivo deste repositório. O [guia do Safari](browser/browser/safari/SETUP.md) mostra como importar favoritos e ativar extensões.
+- **Papel de parede.** Se você vinculou o pacote `images`, abra **Ajustes do Sistema → Papel de Parede** e escolha uma imagem de `~/images`.
+- **Context7.** Se você aceitou essa etapa, a chave digitada com entrada oculta fica nas Chaves do macOS (Keychain). Reabra Codex ou OpenCode para usar a integração. Para trocar a chave, rode o instalador novamente e confirme a substituição.
+
+## Atualizar ou recuperar arquivos
+
+Entre na pasta que seus links atuais apontam. Se tiver dúvida sobre o caminho, confira com `ls -l ~/.zshrc ~/.gitconfig`. Para quem usou o caminho deste guia:
 
 ```sh
 cd "$HOME/dotfiles"
 git pull --ff-only
 ./install.sh --plan
-./install.sh
 ```
 
-## Aplicativos e runtimes
+As atualizações dos arquivos vinculados chegam pelos próprios links. Execute `./install.sh` novamente quando quiser instalar novos pacotes ou reaplicar preferências.
 
-O [Brewfile](homebrew/.config/homebrew/Brewfile) é a lista atual. Para conferir o que ele seleciona para o seu Mac:
+**Se um arquivo foi substituído**, procure o caminho do backup na saída do instalador ou em `~/.dotfiles-backup/`. Confira o original e o arquivo atual. Desfaça o link do pacote correspondente antes de mover o original de volta para um destino livre.
+
+<details>
+<summary>Escolher ou desfazer os links de um pacote</summary>
+
+Na pasta do repositório, com o GNU Stow instalado, use `-n` para visualizar. Este exemplo usa o pacote `wezterm`.
 
 ```sh
-brew bundle list --file Brewfile
+stow -n -v --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' wezterm
+stow -n -D --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' wezterm
 ```
 
-- Grok Build desktop e CLI, Vorssaint, Handy, Fastfetch e VSCodium estão no bundle. Safari é o navegador principal e Chrome fica disponível como secundário.
-- LM Studio é selecionado em Apple Silicon. O Brewfile seleciona OpenCode V2 e mantém a CLI Grok Build sob gestão do Homebrew.
-- O instalador oferece Node LTS com mise. Para Rust, oferece a toolchain estável, Cargo, Clippy, rustfmt, rust-analyzer e rust-src, preservando a toolchain padrão existente. O Brewfile inclui rustup, CMake e pkgconf. Abra um terminal novo após o Stow e confira com `rustc --version` e `cargo --version`.
-- A manutenção do Homebrew é opcional e pode atualizar fórmulas e casks já instalados além dos registrados no Brewfile. Para ver o que o agendamento executaria, use `~/.config/homebrew/homebrew-maintenance.sh --dry-run`. As execuções reais registram em `~/Library/Logs/m-software-engineering/homebrew-maintenance.log`.
+O primeiro comando mostra os links que seriam criados. O segundo mostra quais links seriam removidos. Execute a operação escolhida sem `-n` para aplicá-la. As preferências do macOS e os apps do Homebrew são gerenciados separadamente. Para recuperar uma preferência alterada por um perfil, registre o valor anterior com `defaults read <domínio> <chave>` antes de aplicar o perfil. Na restauração, reaplique o valor anterior ou remova a chave se ela estava ausente.
 
-## Preferências e aparência
+</details>
 
-O instalador pergunta separadamente sobre cada item. Da raiz do checkout, rode o comando com `--dry-run` para inspecionar as operações. Remova a opção para aplicar apenas aquele perfil.
+<details>
+<summary>Outros ajustes e manutenção</summary>
 
-| Comando | O que configura |
-| --- | --- |
-| `scripts/scripts/macos-appearance.sh --dry-run` | Modo escuro fixo, acento vermelho, seleção `#fb4934`, barras de rolagem, Dock com ampliação 128 e efeito Escala ao minimizar, ícones da mesa ocultos e Finder na visualização por ícones com extensões, caminho e status visíveis |
-| `scripts/scripts/macos-workspace.sh --dry-run` | Abas no Finder, pesquisa na pasta atual, avisos de extensão e da Lixeira, comportamento do Dock e Stage Manager desativado |
-| `scripts/scripts/macos-trackpad.sh --dry-run` | Gestos, arraste com três dedos, rolagem natural, Force Click e velocidade do ponteiro |
-| `scripts/scripts/macos-typing.sh --dry-run` | Maiúsculas automáticas e ponto por espaço duplo |
-| `scripts/scripts/macos-documents.sh --dry-run` | Salvamento local de documentos, metadados em volumes externos e capturas PNG |
-| `scripts/scripts/macos-set-default-apps.sh --dry-run` | Safari para web, Preview para PDF e WezTerm para scripts e executáveis. O macOS pode pedir confirmação ao aplicar. |
+- **Homebrew.** Para listar o bundle com o Homebrew instalado, rode `brew bundle list --file Brewfile` na pasta do repositório. O pacote `homebrew` do Stow inclui o arquivo de agendamento em `~/Library/LaunchAgents`. O instalador pede confirmação antes de carregá-lo na sessão atual. A manutenção pode atualizar fórmulas e apps além dos registrados no Brewfile. Use `~/.config/homebrew/homebrew-maintenance.sh --dry-run` para ver as ações. O log fica em `~/Library/Logs/m-software-engineering/homebrew-maintenance.log`.
+- **Chrome.** Na pasta do repositório, use `DOTFILES_DIR="$PWD" scripts/scripts/browser-export-extensions.sh` para exportar o inventário ou `DOTFILES_DIR="$PWD" scripts/scripts/browser-install-extensions.sh` para abrir as páginas na Chrome Web Store.
+- **SSH.** Use `~/.ssh/config.d/example.conf` como modelo para criar um arquivo `.conf` por host e escolher a identidade.
+- **Context7 em instalações antigas.** Se você usava `~/.config/m-config/context7.env`, cadastre a chave no Keychain e teste a integração antes de remover esse arquivo.
+- **Limpeza de armazenamento.** Rode `./scripts/scripts/macos-debloat.sh --dry-run` para ver as categorias e a prévia. A execução sem `--dry-run` pede confirmação antes de aplicar. Backups antigos de iOS vão para a Lixeira e a cópia mais recente de cada dispositivo é mantida. Esvaziar a Lixeira exige confirmação própria e apaga permanentemente o conteúdo que já estava nela.
 
-O WezTerm usa Gruvbox Dark com opacidade de 92%, desfoque 12 e a barra de abas sempre visível. Zsh, FZF, Delta, Codex CLI, OpenCode V2, Grok Build, VSCodium e Fastfetch usam a paleta nas opções que oferecem. O Grok Build desktop e o VSCodium usam a extensão `jdinhlife.gruvbox`. Os scripts `grok-build-install-extensions.sh` e `vscodium-install-extensions.sh` cuidam da instalação opcional.
+</details>
 
-O comando antigo `macos-performance-beauty.sh` chama somente o perfil de aparência. Para restaurar uma preferência, guarde o valor com `defaults read <domínio> <chave>` antes de alterá-la. Reaplique o valor anterior ou remova a chave se ela não existia. O perfil de aparência preserva os ajustes de animação e arredondamento do macOS. Depois de vincular o pacote `images` com Stow, escolha o papel de parede manualmente em Ajustes do Sistema usando as imagens em `~/images`.
-
-## Navegadores
-
-Siga o [guia do Safari](browser/browser/safari/SETUP.md) para importar os favoritos e ativar as extensões. A importação e o acesso concedido a extensões são confirmados no próprio Safari.
-
-Para reexportar extensões do Chrome ou abrir suas páginas na Web Store, execute da raiz do checkout:
-
-```sh
-DOTFILES_DIR="$PWD" scripts/scripts/browser-export-extensions.sh
-DOTFILES_DIR="$PWD" scripts/scripts/browser-install-extensions.sh
-```
-
-## Credenciais do Context7
-
-O instalador solicita a chave com entrada oculta e a salva no Keychain com o serviço `com.m-software-engineering.m-config.api-key.context7` e a conta `api-key`. Reinicie Codex e OpenCode para usar a configuração nova. Para trocar a chave, execute o instalador e confirme a substituição.
-
-Se você já tinha `~/.config/m-config/context7.env`, cadastre a chave no Keychain e teste o Context7 antes de remover seu arquivo antigo. O helper é recompilado quando a fonte muda. O macOS pode solicitar nova autorização para o executável atualizado. A chave continua no Keychain durante essa troca.
-
-## Gerenciar um pacote ou recuperar um arquivo
-
-`Stowfile` enumera os pacotes que o instalador conecta ao seu diretório pessoal. Para trabalhar em apenas um:
-
-```sh
-stow -n -v --target "$HOME" --ignore='\.DS_Store$' wezterm
-stow --target "$HOME" --ignore='\.DS_Store$' wezterm
-```
-
-Para desfazer os links de um pacote, revise com `stow -n -D --target "$HOME" wezterm`, depois execute sem `-n`. Isso desfaz os links do pacote. Preferências escritas por `defaults` e aplicativos instalados pelo Homebrew têm seus próprios mecanismos de restauração.
-
-Se o instalador encontrar arquivos conflitantes, ele os lista antes de pedir autorização. Em caso de substituição aprovada, o terminal mostra o diretório exclusivo em `~/.dotfiles-backup/` onde os originais ficam guardados. Se a operação falhar, o instalador restaura os originais quando o destino estiver livre. Quando houver um novo arquivo no lugar, compare as duas versões, desfaça o link apropriado e só então mova o original para um destino livre.
-
-O SSH usa arquivos por host em `~/.ssh/config.d/`. Copie `example.conf` para um arquivo de host e selecione explicitamente a identidade.
-
-## Limpeza opcional
-
-Execute `scripts/scripts/macos-debloat.sh` como usuário normal. O menu mostra a prévia das categorias escolhidas antes de oferecer a aplicação. Use `--dry-run` para sair depois da prévia. A limpeza de desenvolvimento preserva os arquivos de distribuição do Xcode. Antigos backups iOS são opcionais, preservam a cópia mais recente de cada dispositivo e vão para a Lixeira. Esvaziar a Lixeira exige confirmação própria e apaga seu conteúdo existente de forma permanente. Quando selecionada com a limpeza de backups, essa etapa acontece antes de enviar os backups à Lixeira.
-
-## Desenvolver e verificar
+## Para quem desenvolve o m-config
 
 ```sh
 brew bundle --file tools/Brewfile
 make check
 ```
 
-O mesmo comando roda na [CI](.github/workflows/ci.yml). Para exercitar store, leitura e rotação de uma chave fictícia, rode `make check-keychain` em uma sessão de verificação. O teste cria e remove um chaveiro descartável. Para revisar o desenho interno, consulte [ARCHITECTURE.md](ARCHITECTURE.md).
+A [integração contínua](.github/workflows/ci.yml) executa as mesmas verificações. `make check-keychain` testa o armazenamento, a leitura e a troca de uma chave fictícia em um chaveiro descartável. Consulte a [arquitetura](ARCHITECTURE.md) para entender o instalador, o Stow e os testes.
