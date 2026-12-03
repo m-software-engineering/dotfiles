@@ -7,7 +7,7 @@ usage() {
   cat << 'HELP'
 Usage: macos-window-corners.sh [--dry-run]
 
-Set the global AppKit window corner radius override to float 4.
+Set the global AppKit window corner radius override to float 6.
 Reopen applications to pick up the preference.
 
 Options:
@@ -38,10 +38,10 @@ if [[ "$(uname -s)" != Darwin ]]; then
   exit 1
 fi
 if [[ "${1:-}" == --dry-run ]]; then
-  printf '[DRY] defaults write -g NSConvolutionOverride1 -float 4\n'
+  printf '[DRY] defaults write -g NSConvolutionOverride1 -float 6\n'
   exit 0
 fi
 
 # AppKit reads this private preference when an application launches.
-defaults write -g NSConvolutionOverride1 -float 4
-printf 'Window corner override set to 4. Reopen applications to see the change.\n'
+defaults write -g NSConvolutionOverride1 -float 6
+printf 'Window corner override set to 6. Reopen applications to see the change.\n'

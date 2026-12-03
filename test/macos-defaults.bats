@@ -53,7 +53,7 @@ function appearance_uses_fixed_dark_gruvbox_colors_without_behavior_changes { #@
   grep -Fxq 'write NSGlobalDomain AppleAccentColor -int 0' "${DEFAULTS_CALLS}"
   grep -Fxq 'write NSGlobalDomain AppleHighlightColor -string 0.984314 0.286275 0.203922 Red' "${DEFAULTS_CALLS}"
   grep -Fxq 'write com.apple.dock largesize -int 128' "${DEFAULTS_CALLS}"
-  grep -Fxq 'write -g NSConvolutionOverride1 -float 4' "${DEFAULTS_CALLS}"
+  grep -Fxq 'write -g NSConvolutionOverride1 -float 6' "${DEFAULTS_CALLS}"
   run grep -Eq 'Trackpad|NSAutomaticCapitalizationEnabled|NSAutomaticPeriodSubstitutionEnabled|NSDocumentSave|FXDefaultSearchScope|GloballyEnabled|AppleWindowTabbingMode' "${DEFAULTS_CALLS}"
   [ "${status}" -eq 1 ]
   [ ! -e "${RESTART_CALLS}" ]

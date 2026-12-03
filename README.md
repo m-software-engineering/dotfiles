@@ -50,7 +50,7 @@ O instalador pergunta separadamente sobre cada item. Da raiz do checkout, rode o
 | `scripts/scripts/macos-trackpad.sh --dry-run` | Gestos, arraste com três dedos, rolagem natural, Force Click e velocidade do ponteiro |
 | `scripts/scripts/macos-typing.sh --dry-run` | Maiúsculas automáticas e ponto por espaço duplo |
 | `scripts/scripts/macos-documents.sh --dry-run` | Salvamento local de documentos, metadados em volumes externos e capturas PNG |
-| `scripts/scripts/macos-window-corners.sh --dry-run` | Somente o ajuste de cantos com `NSConvolutionOverride1 = 4` |
+| `scripts/scripts/macos-window-corners.sh --dry-run` | Somente o ajuste de cantos com `NSConvolutionOverride1 = 6` |
 | `scripts/scripts/macos-set-default-apps.sh --dry-run` | Safari para web, Preview para PDF e WezTerm para scripts e executáveis. O macOS pode pedir confirmação ao aplicar. |
 
 O WezTerm usa Gruvbox Dark com opacidade de 92%, desfoque 12 e a barra de abas sempre visível. Zsh, FZF, Delta, Codex CLI, OpenCode V2, Grok Build, VSCodium e Fastfetch usam a paleta nas opções que oferecem. O Grok Build desktop e o VSCodium usam a extensão `jdinhlife.gruvbox`. Os scripts `grok-build-install-extensions.sh` e `vscodium-install-extensions.sh` cuidam da instalação opcional.

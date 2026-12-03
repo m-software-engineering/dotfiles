@@ -34,7 +34,7 @@ function window_corners_writes_only_the_requested_global_float { #@test
   run bash "${CORNERS}"
 
   [ "${status}" -eq 0 ]
-  [ "$(cat "${DEFAULTS_CALLS}")" = 'write -g NSConvolutionOverride1 -float 4' ]
+  [ "$(cat "${DEFAULTS_CALLS}")" = 'write -g NSConvolutionOverride1 -float 6' ]
   [[ "${output}" == *"Reopen applications"* ]]
 }
 
@@ -42,7 +42,7 @@ function window_corners_preview_does_not_write_preferences { #@test
   run bash "${CORNERS}" --dry-run
 
   [ "${status}" -eq 0 ]
-  [ "${output}" = '[DRY] defaults write -g NSConvolutionOverride1 -float 4' ]
+  [ "${output}" = '[DRY] defaults write -g NSConvolutionOverride1 -float 6' ]
   [ ! -e "${DEFAULTS_CALLS}" ]
 }
 
@@ -92,7 +92,7 @@ function appearance_profile_previews_window_corners_without_writing { #@test
   run bash "${APPEARANCE}" --dry-run --no-restart
 
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"[DRY] defaults write -g NSConvolutionOverride1 -float 4"* ]]
+  [[ "${output}" == *"[DRY] defaults write -g NSConvolutionOverride1 -float 6"* ]]
   [ ! -e "${DEFAULTS_CALLS}" ]
 }
 
@@ -100,5 +100,5 @@ function appearance_profile_applies_window_corners_once { #@test
   run bash "${APPEARANCE}" --no-restart
 
   [ "${status}" -eq 0 ]
-  [ "$(grep -Fxc 'write -g NSConvolutionOverride1 -float 4' "${DEFAULTS_CALLS}")" -eq 1 ]
+  [ "$(grep -Fxc 'write -g NSConvolutionOverride1 -float 6' "${DEFAULTS_CALLS}")" -eq 1 ]
 }

@@ -1,6 +1,6 @@
 # Snapshots intended preference operations so changes to the five profiles are deliberate.
 delete com.apple.screencapture location
-write -g NSConvolutionOverride1 -float 4
+write -g NSConvolutionOverride1 -float 6
 write NSGlobalDomain AppleAccentColor -int 0
 write NSGlobalDomain AppleActionOnDoubleClick -string Maximize
 write NSGlobalDomain AppleHighlightColor -string 0.984314 0.286275 0.203922 Red
