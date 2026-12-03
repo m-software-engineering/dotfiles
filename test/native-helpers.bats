@@ -11,17 +11,6 @@ setup() {
   mkdir -p "${TEST_HOME}"
 }
 
-function wallpaper_validates_the_bundled_image_and_rejects_invalid_input { #@test
-  run swift "${HELPERS}/macos-wallpaper.swift" check "${PROJECT_ROOT}/images/images/cloud.jpg"
-  [ "${status}" -eq 0 ]
-  [ "${output}" = wallpaper-image-ok ]
-
-  printf 'not an image\n' > "${TEST_HOME}/invalid.jpg"
-  run swift "${HELPERS}/macos-wallpaper.swift" check "${TEST_HOME}/invalid.jpg"
-  [ "${status}" -eq 1 ]
-  [[ "${output}" == *"not a readable image"* ]]
-}
-
 function developer_cleanup_applies_only_to_rebuildable_caches { #@test
   local derived="${TEST_HOME}/Library/Developer/Xcode/DerivedData"
   local archives="${TEST_HOME}/Library/Developer/Xcode/Archives"

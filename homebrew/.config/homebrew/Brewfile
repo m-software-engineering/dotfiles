@@ -48,10 +48,6 @@ brew "stow"
 # OpenCode V2 - the AI coding agent for the terminal
 tap "anomalyco/tap"
 brew "opencode-v2"
-# Long-term memory for AI coding agents
-tap "akitaonrails/tap"
-brew "akitaonrails/tap/ai-memory"
-
 
 # ==============================================================================
 # CASK

@@ -1,6 +1,5 @@
 # Snapshots intended preference operations so changes to the five profiles are deliberate.
 delete com.apple.screencapture location
-write -g NSConvolutionOverride1 -float 6
 write NSGlobalDomain AppleAccentColor -int 0
 write NSGlobalDomain AppleActionOnDoubleClick -string Maximize
 write NSGlobalDomain AppleHighlightColor -string 0.984314 0.286275 0.203922 Red
@@ -12,9 +11,7 @@ write NSGlobalDomain AppleShowScrollBars -string WhenScrolling
 write NSGlobalDomain AppleWindowTabbingMode -string always
 write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool true
 write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool true
-write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
 write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
-write NSGlobalDomain NSWindowResizeTime -float 0.001
 write NSGlobalDomain com.apple.springing.delay -float 0.5
 write NSGlobalDomain com.apple.springing.enabled -bool true
 write NSGlobalDomain com.apple.swipescrolldirection -bool true
@@ -50,8 +47,6 @@ write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 write com.apple.desktopservices DSDontWriteUSBStores -bool true
 write com.apple.dock autohide -bool true
 write com.apple.dock autohide-delay -float 0
-write com.apple.dock autohide-time-modifier -float 0.22
-write com.apple.dock expose-animation-duration -float 0.12
 write com.apple.dock largesize -int 128
 write com.apple.dock magnification -bool true
 write com.apple.dock mineffect -string scale
@@ -81,7 +76,7 @@ write com.apple.finder AppleShowAllExtensions -bool true
 write com.apple.finder AppleWindowTabbingMode -string always
 write com.apple.finder FXDefaultSearchScope -string SCcf
 write com.apple.finder FXEnableExtensionChangeWarning -bool false
-write com.apple.finder FXPreferredViewStyle -string Nlsv
+write com.apple.finder FXPreferredViewStyle -string icnv
 write com.apple.finder FinderNewWindowsInTabs -bool true
 write com.apple.finder ShowPathbar -bool true
 write com.apple.finder ShowStatusBar -bool true

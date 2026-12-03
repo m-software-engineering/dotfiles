@@ -15,7 +15,7 @@ flowchart LR
     B --> P["Aplicativos e ferramentas"]
     S --> H["Links no seu diretório pessoal"]
     M --> A["Finder, Dock e ajustes do Mac"]
-    N --> K["Keychain, papel de parede e apps padrão"]
+    N --> K["Keychain e apps padrão"]
 ```
 
 ## Fluxo da instalação
@@ -30,8 +30,8 @@ flowchart TD
     Checks --> Brew["Oferece Homebrew, Oh My Zsh e Brewfile"]
     Brew --> Runtime["Oferece Node e Rust"]
     Runtime --> Stow["Mostra plano de links e eventuais conflitos"]
-    Stow --> Agents["Oferece ai-memory, Context7 e manutenção"]
-    Agents --> Profiles["Oferece preferências, wallpaper e apps padrão"]
+    Stow --> Agents["Oferece Context7 e manutenção"]
+    Agents --> Profiles["Oferece preferências e apps padrão"]
     Profiles --> Editors["Oferece extensões e mostra guia do Safari"]
     Editors --> Summary["Resume falhas e informa o status de saída"]
 ```
@@ -75,7 +75,7 @@ flowchart TD
 | `git`, `ssh` | Configuração do Git, ignore global em `~/.config/git/ignore`, e SSH com arquivos por host |
 | `grok-build`, `vscodium` | Preferências do editor, tema e listas de extensões |
 | `homebrew` | Brewfile, comando de manutenção e plist do LaunchAgent |
-| `images` | Imagens em `~/images`; `cloud.jpg` é o papel de parede oferecido. Os outros JPGs e PNGs são recursos visuais opcionais. |
+| `images` | Imagens em `~/images` para uso manual, incluindo os papéis de parede. |
 | `scripts` | Wrappers Bash, biblioteca de preferências e os comandos Swift |
 
 A raiz contém um link `Brewfile` para o manifesto do pacote `homebrew`. Isso permite usar `brew bundle` da raiz com a mesma fonte que o instalador lê. `tools/Brewfile` contém somente as dependências dos testes. `installer/`, `tools/`, `test/` e `.github/` ficam no checkout.
@@ -88,10 +88,9 @@ Bash coordena comandos que já existem, como `brew`, `stow`, `defaults`, `mise`,
 | --- | --- |
 | `m-config-keychain.swift` | Guarda, verifica e consulta credenciais pela API Security |
 | `macos-set-default-apps.swift` | Aplica e verifica associações com AppKit e Uniform Type Identifiers |
-| `macos-wallpaper.swift` | Valida a imagem, lê o estado e aplica o papel de parede às telas conectadas |
 | `macos-cleanup-files.swift` | Planeja e executa limpeza por categoria, valida caminhos e retém backups |
 | `macos-appearance.sh`, `macos-workspace.sh`, `macos-trackpad.sh`, `macos-typing.sh`, `macos-documents.sh` | Contêm as preferências de cada grupo e delegam opções, escrita e saída à biblioteca `lib/macos-defaults.sh` |
-| `macos-refresh-ui.sh`, `macos-window-corners.sh`, `macos-performance-beauty.sh` | Refresh compartilhado, ajuste de cantos isolado e compatibilidade para o comando antigo de aparência |
+| `macos-refresh-ui.sh`, `macos-performance-beauty.sh` | Refresh compartilhado e compatibilidade para o comando antigo de aparência |
 | `macos-debloat.sh` | Menu e prévia de manutenção de armazenamento. Chama ferramentas como Homebrew e Time Machine e delega as listas de arquivos ao Swift. |
 | `context7-mcp.sh` | Resolve o pacote MCP por Node e chama o helper de credenciais quando o consumidor está pronto |
 | `browser-export-extensions.sh`, `browser-install-extensions.sh` | Exportam o inventário de extensões do Chrome e abrem os links aprovados para instalação manual |
@@ -146,7 +145,7 @@ As configurações OpenCode `opencode/.config/opencode/opencode.json` e `opencod
 | `Brewfile` | Link de conveniência para o manifesto de aplicativos na raiz |
 | `opencode/.config/opencode/opencode.json` | Opções gerais do OpenCode e integração com o launcher do Context7 |
 | `opencode/.config/opencode/cli.json` | Aparência escura e tema da CLI OpenCode V2 |
-| `images/images/cloud.jpg` | Papel de parede que o instalador oferece |
+| `images/images/cloud.jpg` | Papel de parede disponível para escolha manual |
 | `images/images/character-design-sheet.jpg` | Referência visual de design de personagem disponível em `~/images` |
 | `images/images/gabriel-machado-tarsila-do-amaral.png` | Retrato ilustrado disponível para escolha manual |
 | `images/images/m-software-engineering-logo.png` | Logo principal disponível para uso local |

@@ -36,7 +36,6 @@ brew bundle list --file Brewfile
 - Grok Build desktop e CLI, Vorssaint, Handy, Fastfetch e VSCodium estão no bundle. Safari é o navegador principal e Chrome fica disponível como secundário.
 - LM Studio é selecionado em Apple Silicon. O Brewfile seleciona OpenCode V2 e mantém a CLI Grok Build sob gestão do Homebrew.
 - O instalador oferece Node LTS com mise. Para Rust, oferece a toolchain estável, Cargo, Clippy, rustfmt, rust-analyzer e rust-src, preservando a toolchain padrão existente. O Brewfile inclui rustup, CMake e pkgconf. Abra um terminal novo após o Stow e confira com `rustc --version` e `cargo --version`.
-- A ativação opcional de ai-memory pode configurar MCP, hooks, skills e serviço do usuário. O instalador só oferece Codex e OpenCode elegíveis e pula configurações ligadas por symlink. Use `type -a ai-memory` para encontrar cópias antigas que estejam à frente no PATH. [Setup do ai-memory](https://github.com/akitaonrails/ai-memory/blob/main/docs/install.md#homebrew-macos-and-linux)
 - A manutenção do Homebrew é opcional e pode atualizar fórmulas e casks já instalados além dos registrados no Brewfile. Para ver o que o agendamento executaria, use `~/.config/homebrew/homebrew-maintenance.sh --dry-run`. As execuções reais registram em `~/Library/Logs/m-software-engineering/homebrew-maintenance.log`.
 
 ## Preferências e aparência
@@ -45,17 +44,16 @@ O instalador pergunta separadamente sobre cada item. Da raiz do checkout, rode o
 
 | Comando | O que configura |
 | --- | --- |
-| `scripts/scripts/macos-appearance.sh --dry-run` | Modo escuro fixo, acento vermelho, seleção `#fb4934`, cantos mais agudos, barras de rolagem, Dock com ampliação 128 e Finder em lista com extensões, caminho e status visíveis |
+| `scripts/scripts/macos-appearance.sh --dry-run` | Modo escuro fixo, acento vermelho, seleção `#fb4934`, barras de rolagem, Dock com ampliação 128 e efeito Escala ao minimizar, ícones da mesa ocultos e Finder na visualização por ícones com extensões, caminho e status visíveis |
 | `scripts/scripts/macos-workspace.sh --dry-run` | Abas no Finder, pesquisa na pasta atual, avisos de extensão e da Lixeira, comportamento do Dock e Stage Manager desativado |
 | `scripts/scripts/macos-trackpad.sh --dry-run` | Gestos, arraste com três dedos, rolagem natural, Force Click e velocidade do ponteiro |
 | `scripts/scripts/macos-typing.sh --dry-run` | Maiúsculas automáticas e ponto por espaço duplo |
 | `scripts/scripts/macos-documents.sh --dry-run` | Salvamento local de documentos, metadados em volumes externos e capturas PNG |
-| `scripts/scripts/macos-window-corners.sh --dry-run` | Somente o ajuste de cantos com `NSConvolutionOverride1 = 6` |
 | `scripts/scripts/macos-set-default-apps.sh --dry-run` | Safari para web, Preview para PDF e WezTerm para scripts e executáveis. O macOS pode pedir confirmação ao aplicar. |
 
 O WezTerm usa Gruvbox Dark com opacidade de 92%, desfoque 12 e a barra de abas sempre visível. Zsh, FZF, Delta, Codex CLI, OpenCode V2, Grok Build, VSCodium e Fastfetch usam a paleta nas opções que oferecem. O Grok Build desktop e o VSCodium usam a extensão `jdinhlife.gruvbox`. Os scripts `grok-build-install-extensions.sh` e `vscodium-install-extensions.sh` cuidam da instalação opcional.
 
-O comando antigo `macos-performance-beauty.sh` chama somente o perfil de aparência. Para restaurar uma preferência, guarde o valor com `defaults read <domínio> <chave>` antes de alterá-la. Reaplique o valor anterior ou remova a chave se ela não existia. Para o arredondamento padrão do macOS, use `defaults delete -g NSConvolutionOverride1` e reabra os aplicativos. O papel de parede é oferecido separadamente e usa `images/images/cloud.jpg`.
+O comando antigo `macos-performance-beauty.sh` chama somente o perfil de aparência. Para restaurar uma preferência, guarde o valor com `defaults read <domínio> <chave>` antes de alterá-la. Reaplique o valor anterior ou remova a chave se ela não existia. O perfil de aparência preserva os ajustes de animação e arredondamento do macOS. Depois de vincular o pacote `images` com Stow, escolha o papel de parede manualmente em Ajustes do Sistema usando as imagens em `~/images`.
 
 ## Navegadores
 

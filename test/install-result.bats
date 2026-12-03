@@ -149,38 +149,6 @@ EOF
   [[ "$(cat "${stow_log}")" == *"-n -v"* ]]
 }
 
-function wallpaper_skips_apply_when_cloud_jpg_is_already_set { #@test
-  TARGET_DIR="${TEST_HOME}/dotfiles"
-  local bin_dir="${BATS_TEST_TMPDIR}/bin"
-  local swift_log="${BATS_TEST_TMPDIR}/swift.log"
-  mkdir -p "${TARGET_DIR}/images/images" "${bin_dir}"
-  printf 'jpeg\n' > "${TARGET_DIR}/images/images/cloud.jpg"
-  mkdir -p "${TARGET_DIR}/scripts/scripts"
-  touch "${TARGET_DIR}/scripts/scripts/macos-wallpaper.swift"
-
-  cat > "${bin_dir}/swift" << 'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-printf 'args=%s\n' "$*" >> "${SWIFT_CALL_LOG}"
-script="${1}"
-mode="${2}"
-if [[ "${script}" == *.swift && "${mode}" == "status" ]]; then
-  printf 'wallpaper-already-set\n'
-  exit 0
-fi
-exit 1
-EOF
-  chmod +x "${bin_dir}/swift"
-
-  export SWIFT_CALL_LOG="${swift_log}"
-  PATH="${bin_dir}:${PATH}" run bash -c 'source "$1"; TARGET_DIR="$2"; printf "y\n" | setup_desktop_wallpaper' _ "${INSTALLER}" "${TARGET_DIR}"
-
-  [ "${status}" -eq 0 ]
-  [[ "${output}" == *"Desktop wallpaper is already cloud.jpg. Skipping."* ]]
-  [[ "$(cat "${swift_log}")" == *"status ${TARGET_DIR}/images/images/cloud.jpg"* ]]
-  [[ "$(cat "${swift_log}")" != *"apply "* ]]
-}
-
 function authorization_failure_is_reported_and_the_install_continues { #@test
   mkdir -p "${DOTFILES_DIR}"
   printf 'brew "git"\n' > "${DOTFILES_DIR}/Brewfile"
@@ -218,22 +186,6 @@ function configured_but_missing_node_is_offered_for_installation { #@test
 
   [ "${status}" -eq 0 ]
   [[ "${output}" == *INSTALL_NODE* ]]
-}
-
-function wallpaper_status_failure_prevents_an_apply_attempt { #@test
-  mkdir -p "${TARGET_DIR}/images/images" "${TARGET_DIR}/scripts/scripts"
-  touch "${TARGET_DIR}/images/images/cloud.jpg" "${TARGET_DIR}/scripts/scripts/macos-wallpaper.swift"
-
-  run /bin/bash -c '
-    source "$1"
-    swift() { printf "SWIFT_MODE=%s\n" "$2" >&2; return 1; }
-    setup_desktop_wallpaper <<< y
-    report_install_result
-  ' _ "${INSTALLER}"
-
-  [ "${status}" -eq 1 ]
-  [[ "${output}" == *SWIFT_MODE=status* ]]
-  [[ "${output}" != *SWIFT_MODE=apply* ]]
 }
 
 function clone_repo_accepts_an_existing_linked_worktree { #@test

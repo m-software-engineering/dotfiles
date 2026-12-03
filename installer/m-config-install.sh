@@ -24,7 +24,6 @@ BREW_BUNDLE_DEPRECATED_TAPS=(
 BREW_BUNDLE_MIGRATED_FORMULAE_TO_CASKS=(
   codex
 )
-AI_MEMORY_FORMULA="akitaonrails/tap/ai-memory"
 
 REPO_URL="${DOTFILES_REPO_URL:-${DEFAULT_REPO_URL}}"
 TARGET_DIR="${DOTFILES_DIR:-${DEFAULT_TARGET_DIR}}"
@@ -756,98 +755,14 @@ show_safari_setup_guide() {
   fi
 }
 
-# Checks for a CLI executable, since Bash 3.2 may also find non-executable files.
-agent_cli_available() {
-  local executable
-  executable="$(type -P "$1")" && [[ -f "${executable}" && -x "${executable}" ]]
-}
-
-# Finds the first linked component, including an ancestor of a missing file.
-first_symlink_in_paths() {
-  local path
-  for path in "$@"; do
-    [[ "${path}" == /* ]] || path="${PWD}/${path}"
-    while [[ "${path}" != / ]]; do
-      if [[ -L "${path}" ]]; then
-        printf '%s\n' "${path}"
-        return 0
-      fi
-      path="$(dirname -- "${path}")"
-    done
-  done
-  return 1
-}
-
-# Offers upstream setup for local agent configurations after Stow has run.
-setup_ai_memory() {
-  local prefix
-  ensure_brew_on_path
-  if ! command -v brew > /dev/null 2>&1 ||
-    ! prefix="$(brew --prefix --installed "${AI_MEMORY_FORMULA}" 2> /dev/null)" ||
-    [[ "${prefix}" != /* || ! -f "${prefix}/bin/ai-memory" || ! -x "${prefix}/bin/ai-memory" ]]; then
-    log "Homebrew ai-memory is unavailable. Skipping activation."
-    return 0
-  fi
-
-  local codex_dir="${CODEX_HOME:-}"
-  local opencode_dir="${HOME}/.config/opencode"
-  local linked_path
-  local agents=()
-  local agent_args=()
-
-  if agent_cli_available codex; then
-    if [[ "${codex_dir}" != *[![:space:]]* ]]; then
-      codex_dir="${HOME}/.codex"
-    fi
-    if linked_path="$(first_symlink_in_paths "${codex_dir}/config.toml" "${codex_dir}/hooks.json")"; then
-      log "Skipping Codex ai-memory integration because ${linked_path} is a symlink."
-    else
-      agents+=(Codex)
-      agent_args+=(--agent codex)
-    fi
-  fi
-
-  if agent_cli_available opencode; then
-    if linked_path="$(first_symlink_in_paths "${opencode_dir}/opencode.json" "${opencode_dir}/opencode.jsonc" \
-      "${opencode_dir}/plugins/ai-memory.ts" "${opencode_dir}/plugins/ai-memory-opencode2.ts")"; then
-      log "Skipping OpenCode ai-memory integration because ${linked_path} is a symlink."
-    else
-      agents+=(OpenCode)
-      agent_args+=(--agent opencode)
-    fi
-  fi
-
-  if [[ "${#agents[@]}" -eq 0 ]]; then
-    log "No eligible Codex or OpenCode configuration. The Homebrew ai-memory binary is available without activation."
-    return 0
-  fi
-
-  if ! confirm "Set up ai-memory's user service and install MCP, hooks, and skills for ${agents[*]}?"; then
-    log "Skipping ai-memory activation."
-    return 0
-  fi
-
-  local binary="${prefix}/bin/ai-memory"
-  if ! PATH="${prefix}/bin:${PATH}" "${binary}" setup --yes "${agent_args[@]}"; then
-    local retry_command
-    printf -v retry_command '%q ' "${binary}" setup "${agent_args[@]}"
-    explain_failure "ai-memory setup" \
-      "ai-memory could not finish configuring the selected agents and user service. See the setup output above." \
-      "Resolve the reported problem and re-run the installer, or run: ${retry_command% }"
-  fi
-}
-
-# @description Provision Rust stable through Homebrew rustup without changing an existing default.
-# @noargs
-# @exitcode 0 Declined, unavailable, complete, or a recoverable failure recorded for the summary.
 # @description Show the guided setup stages without opening a TTY, installing tools, or writing files.
 show_setup_plan() {
   print_banner
   printf '%s\n' '1. Check Xcode Command Line Tools and the selected checkout.' \
     '2. Offer Homebrew packages, Oh My Zsh, Node.js and Rust.' \
     '3. Preview links and approve any backups before linking.' \
-    '4. Offer ai-memory, Context7 Keychain setup and scheduled Homebrew maintenance.' \
-    '5. Offer five preference groups, wallpaper, default apps and editor extensions.' \
+    '4. Offer Context7 Keychain setup and scheduled Homebrew maintenance.' \
+    '5. Offer five preference groups, default apps and editor extensions.' \
     '6. Show Safari setup instructions and report any failed steps.'
   if [[ -r "${TARGET_DIR}/Stowfile" ]]; then
     local packages
@@ -909,13 +824,11 @@ main() {
 
   log "3/5 · Link dotfiles and choose optional integrations"
   stow_packages
-  setup_ai_memory
   setup_context7_api_key
   setup_homebrew_maintenance
 
-  log "4/5 · Choose macOS preferences, wallpaper and apps"
+  log "4/5 · Choose macOS preferences and apps"
   setup_macos_preferences
-  setup_desktop_wallpaper
   setup_app_defaults
   install_vscodium_extensions
   install_grok_build_extensions

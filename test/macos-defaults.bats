@@ -44,7 +44,7 @@ run_profile() {
   run /bin/bash "${PROJECT_ROOT}/scripts/scripts/macos-${profile}.sh" "$@"
 }
 
-function appearance_uses_fixed_dark_gruvbox_colors_without_behavior_changes { #@test
+function appearance_keeps_gruvbox_colors_and_scale_with_default_animations_and_corners { #@test
   run_profile appearance --no-restart
 
   [ "${status}" -eq 0 ]
@@ -53,7 +53,9 @@ function appearance_uses_fixed_dark_gruvbox_colors_without_behavior_changes { #@
   grep -Fxq 'write NSGlobalDomain AppleAccentColor -int 0' "${DEFAULTS_CALLS}"
   grep -Fxq 'write NSGlobalDomain AppleHighlightColor -string 0.984314 0.286275 0.203922 Red' "${DEFAULTS_CALLS}"
   grep -Fxq 'write com.apple.dock largesize -int 128' "${DEFAULTS_CALLS}"
-  grep -Fxq 'write -g NSConvolutionOverride1 -float 6' "${DEFAULTS_CALLS}"
+  grep -Fxq 'write com.apple.dock mineffect -string scale' "${DEFAULTS_CALLS}"
+  run grep -Eq 'NSConvolutionOverride1|NSAutomaticWindowAnimationsEnabled|NSWindowResizeTime|autohide-time-modifier|expose-animation-duration' "${DEFAULTS_CALLS}"
+  [ "${status}" -eq 1 ]
   run grep -Eq 'Trackpad|NSAutomaticCapitalizationEnabled|NSAutomaticPeriodSubstitutionEnabled|NSDocumentSave|FXDefaultSearchScope|GloballyEnabled|AppleWindowTabbingMode' "${DEFAULTS_CALLS}"
   [ "${status}" -eq 1 ]
   [ ! -e "${RESTART_CALLS}" ]
@@ -63,7 +65,7 @@ function appearance_preserves_finder_display_preferences { #@test
   run_profile appearance --no-restart
 
   [ "${status}" -eq 0 ]
-  grep -Fxq 'write com.apple.finder FXPreferredViewStyle -string Nlsv' "${DEFAULTS_CALLS}"
+  grep -Fxq 'write com.apple.finder FXPreferredViewStyle -string icnv' "${DEFAULTS_CALLS}"
   grep -Fxq 'write NSGlobalDomain AppleShowAllExtensions -bool true' "${DEFAULTS_CALLS}"
   grep -Fxq 'write com.apple.finder ShowPathbar -bool true' "${DEFAULTS_CALLS}"
   grep -Fxq 'write com.apple.finder ShowStatusBar -bool true' "${DEFAULTS_CALLS}"

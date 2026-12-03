@@ -87,39 +87,3 @@ setup_macos_preferences() {
     fi
   fi
 }
-
-# @description Offer a wallpaper change and report failures without hiding Swift diagnostics.
-setup_desktop_wallpaper() {
-  local wallpaper="${TARGET_DIR}/images/images/cloud.jpg"
-  local swift_file
-  swift_file="$(script_path macos-wallpaper.swift)"
-
-  if [[ ! -f "${wallpaper}" ]]; then
-    log "Wallpaper not found at ${wallpaper}. Skipping."
-    return 0
-  fi
-
-  if ! confirm "Set cloud.jpg as the desktop wallpaper?"; then
-    log "Skipping desktop wallpaper."
-    return 0
-  fi
-
-  if [[ ! -f "${swift_file}" ]] || ! command -v swift > /dev/null 2>&1; then
-    explain_failure "Desktop wallpaper" "The Swift helper or Swift compiler is unavailable." \
-      "Update the selected checkout and check that Xcode Command Line Tools are installed."
-    return 0
-  fi
-
-  local wallpaper_status
-  if ! wallpaper_status="$(swift "${swift_file}" status "${wallpaper}")"; then
-    explain_failure "Desktop wallpaper" "Could not check the current wallpaper. No wallpaper change was attempted." \
-      "Run the installer from a signed-in macOS desktop session and check that the image is readable."
-  elif [[ "${wallpaper_status}" == wallpaper-already-set ]]; then
-    log "Desktop wallpaper is already cloud.jpg. Skipping."
-  elif swift "${swift_file}" apply "${wallpaper}"; then
-    log "Desktop wallpaper set to cloud.jpg."
-  else
-    explain_failure "Desktop wallpaper" "AppKit could not set the wallpaper on one or more displays." \
-      "Confirm the image is readable, then re-run the wallpaper step from your desktop session."
-  fi
-}
