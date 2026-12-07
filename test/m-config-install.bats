@@ -473,7 +473,7 @@ tap "homebrew/cask-fonts"
 tap "homebrew/core"
 brew "git"
 brew "codex"
-cask "wezterm"
+cask "vlc"
 EOF
 
   cat > "${bin_dir}/brew" << 'EOF'

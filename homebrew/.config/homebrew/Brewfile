@@ -52,12 +52,16 @@ brew "opencode-v2"
 # ==============================================================================
 # CASK
 # ==============================================================================
-# GPU-accelerated cross-platform terminal emulator and multiplexer
-cask "wezterm"
+# The tap uses this checkout because the Rex app has no core cask yet.
+tap "m-software-engineering/dotfiles", File.expand_path("../../..", File.dirname(File.realpath(__FILE__)))
+cask "m-software-engineering/dotfiles/rex", trusted: true
 # Monospace programming font with ligatures
 cask "font-fira-code"
 # Fira Code with nerd font glyphs for LazyVim and terminal icons
 cask "font-fira-code-nerd-font"
+# Fallback glyphs and emoji used by the terminal profile
+cask "font-symbols-only-nerd-font"
+cask "font-noto-color-emoji"
 # Open-source BitTorrent client
 cask "transmission"
 # Multimedia player

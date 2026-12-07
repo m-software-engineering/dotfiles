@@ -355,7 +355,7 @@ require_macos() {
 require_interactive_tty() {
   if [[ ! -t 0 || ! -t 1 ]]; then
     printf '%s\n' 'This installer requires an interactive terminal (TTY).' \
-      'Open Terminal or WezTerm, change to the dotfiles checkout, and run ./install.sh.' >&2
+      'Open Terminal or Rex, change to the dotfiles checkout, and run ./install.sh.' >&2
     exit 1
   fi
 }
@@ -762,7 +762,7 @@ show_setup_plan() {
     '2. Offer Homebrew packages, Oh My Zsh, Node.js and Rust.' \
     '3. Preview links and approve any backups before linking.' \
     '4. Offer Context7 Keychain setup and scheduled Homebrew maintenance.' \
-    '5. Offer five preference groups, default apps and editor extensions.' \
+    '5. Offer macOS and Rex preferences, default apps and editor extensions.' \
     '6. Show Safari setup instructions and report any failed steps.'
   if [[ -r "${TARGET_DIR}/Stowfile" ]]; then
     local packages
@@ -829,6 +829,8 @@ main() {
 
   log "4/5 · Choose macOS preferences and apps"
   setup_macos_preferences
+  setup_macos_preference_profile macos-rex-appearance.sh "Rex appearance" \
+    "Apply the dotfiles appearance settings for Rex?"
   setup_app_defaults
   install_vscodium_extensions
   install_grok_build_extensions

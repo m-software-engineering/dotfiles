@@ -23,17 +23,23 @@ function documented_plan_uses_the_checkout_and_never_writes_to_home { #@test
 }
 
 function real_stow_installs_the_checkout_and_skips_repeat_application { #@test
+  mkdir -p "${HOME}/.config/rex"
+  printf '%s\n' '-- Local shortcuts' > "${HOME}/.config/rex/init.lua"
+
   run /bin/bash -c 'source "$1"; stow_packages <<< $'"'"'y\ny'"'"'; report_install_result' _ "${INSTALLER}"
 
   [ "${status}" -eq 0 ]
   [ -L "${HOME}/.gitconfig" ]
   [ -f "${HOME}/.config/git/ignore" ]
   [ -f "${HOME}/scripts/macos-appearance.sh" ]
+  [ -L "${HOME}/.config/rex/Gruvbox Dark" ]
+  [ "$(cat "${HOME}/.config/rex/init.lua")" = '-- Local shortcuts' ]
   [ -f "${HOME}/images/cloud.jpg" ]
   [ ! -e "${HOME}/installer" ]
   [ ! -e "${HOME}/tools" ]
   [ ! -e "${HOME}/test" ]
   diff -u "${PROJECT_ROOT}/git/.config/git/ignore" "${HOME}/.config/git/ignore"
+  diff -u "${PROJECT_ROOT}/rex/.config/rex/Gruvbox Dark" "${HOME}/.config/rex/Gruvbox Dark"
 
   run /bin/bash -c 'source "$1"; stow_packages <<< y; report_install_result' _ "${INSTALLER}"
   [ "${status}" -eq 0 ]

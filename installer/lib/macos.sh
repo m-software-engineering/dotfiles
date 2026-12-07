@@ -14,7 +14,7 @@ setup_app_defaults() {
   fi
 
   if [[ ! -f "${swift_helper}" ]]; then
-    log "This dotfiles checkout does not have the Safari, Preview, and WezTerm setup. Update ${TARGET_DIR} before setting app defaults."
+    log "This dotfiles checkout does not have the default app helper. Update ${TARGET_DIR} before setting app defaults."
     return 0
   fi
 
@@ -23,11 +23,11 @@ setup_app_defaults() {
     return 0
   fi
 
-  if confirm "Set Safari as browser, Preview as PDF reader, and WezTerm as the handler for scripts and executables?"; then
+  if confirm "Set Safari as browser, Preview as PDF reader, and run scripts and executables in Rex from Finder?"; then
     if ! bash "${defaults_script}"; then
       explain_failure "Default app setup" \
         "${defaults_script} could not verify one or more app associations. See the failed associations above." \
-        "Check that Safari, Preview, and WezTerm are available, then re-run the script and confirm any macOS dialogs. Run: bash \"${defaults_script}\""
+        "Check that Safari, Preview, and Rex are available, then re-run the script and confirm any macOS dialogs. Run: bash \"${defaults_script}\""
     fi
   else
     log "Skipping default app setup."

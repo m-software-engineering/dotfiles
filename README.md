@@ -29,12 +29,12 @@ Quando aparecer `[y/N]`, digite **y** e pressione Enter para aceitar. Pressione 
 
 | Quando o instalador perguntar sobre… | O que você está aceitando |
 | --- | --- |
-| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) é uma lista única que inclui Git, WezTerm, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Leia a lista antes de aprovar. |
+| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) inclui Git, Rex, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Leia a lista antes de aprovar. |
 | **Oh My Zsh e plugins** | Prepara o shell usado pelo `.zshrc` deste repositório. Se quiser usar esse arquivo, instale o Oh My Zsh e os plugins de sugestões e completamento oferecidos. |
 | **Node.js e Rust** | São escolhas separadas. O instalador oferece Node.js LTS com mise e Rust estável com Cargo e ferramentas de desenvolvimento. |
 | **GNU Stow** | Cria links na sua pasta pessoal para as configurações do repositório. O instalador oferece o conjunto inteiro do [Stowfile](Stowfile) e mostra os caminhos antes de criar os links. Se já houver um arquivo no destino, leia a prévia antes de autorizar o backup. |
 | **Context7, extensões e manutenção do Homebrew** | São etapas separadas. Você pode configurar a chave do Context7, instalar extensões do VSCodium e do Grok Build desktop ou carregar a manutenção diária do Homebrew. |
-| **Preferências do macOS e apps padrão** | Cada perfil abaixo tem sua própria confirmação. A etapa de apps padrão oferece Safari para a web, Pré‑Visualização para PDFs e WezTerm para scripts de shell e executáveis Unix. O macOS pode pedir confirmação. |
+| **Preferências do macOS e apps padrão** | Cada perfil tem sua própria confirmação. A etapa de apps padrão oferece Safari para a web, Pré‑Visualização para PDFs e Rex para scripts de shell e executáveis Unix abertos pelo Finder. O macOS pode pedir confirmação. |
 
 Se alguma etapa falhar, leia o resumo no fim da instalação. Ele indica o que falhou e como tentar de novo. Você pode rodar `./install.sh` novamente para retomar a configuração.
 
@@ -50,9 +50,15 @@ Se alguma etapa falhar, leia o resumo no fim da instalação. Ele indica o que f
 
 O perfil de Aparência usa os ajustes de animação e arredondamento existentes no macOS. Para conferir um perfil individualmente, rode o script com `--dry-run` na pasta do repositório. Por exemplo, `./scripts/scripts/macos-appearance.sh --dry-run`. Para aplicar o perfil escolhido, execute o mesmo comando sem `--dry-run`.
 
+## Rex
+
+- **Instalação.** O Brewfile instala o Rex para macOS 15 ou posterior pelo tap deste checkout. O cask em `Casks/rex.rb` fixa a versão do download oficial e verifica o SHA-256. O Homebrew clona o histórico Git do tap e lê a versão que já está no commit atual do checkout.
+- **Aparência.** O instalador oferece o perfil `macos-rex-appearance.sh` separadamente. Abra ou reabra o Rex após aplicar o perfil. Em **Settings → Themes → Import Theme**, selecione `~/.config/rex/Gruvbox Dark` uma vez. Se você pulou o Stow, o mesmo arquivo fica em `rex/.config/rex/Gruvbox Dark` no checkout. O perfil define FiraCode Nerd Font a 13 pt, altura de linha de 108%, cursor de 700 ms, abas no topo e 8% de transparência. O espaçamento vertical de 11 pt e o desfoque de 25% da escala do Rex aproximam as medidas anteriores. A janela, as abas e a renderização seguem os controles do Rex.
+- **Finder.** Ao aceitar a etapa de apps padrão, o instalador cria o **Rex Script Launcher** em `~/Applications`. Abra o Rex uma vez antes de configurar as associações. No primeiro uso do lançador, permita que ele controle o Rex se o macOS pedir. Cada arquivo com permissão de execução abre em uma sessão local na própria pasta. Para desfazer, selecione outro app em **Finder → Obter Informações → Abrir com → Alterar Tudo** para cada tipo.
+
 ## Depois de instalar
 
-- **Terminal e Git.** Abra uma janela nova para carregar as configurações do shell. Confira o nome e o e-mail em [`git/.gitconfig`](git/.gitconfig) antes de fazer seu primeiro commit. O arquivo traz a identidade do autor do repositório e usa Delta para exibir diffs e VSCodium como editor.
+- **Terminal e Git.** Abra uma janela nova no Rex para carregar as configurações do shell. Confira o nome e o e-mail em [`git/.gitconfig`](git/.gitconfig) antes de fazer seu primeiro commit. O arquivo traz a identidade do autor do repositório e usa Delta para exibir diffs e VSCodium como editor.
 - **Safari.** Se você usa iCloud, aguarde seus favoritos sincronizarem antes de importar o arquivo deste repositório. O [guia do Safari](browser/browser/safari/SETUP.md) mostra como importar favoritos e ativar extensões.
 - **Papel de parede.** Se você vinculou o pacote `images`, abra **Ajustes do Sistema → Papel de Parede** e escolha uma imagem de `~/images`.
 - **Context7.** Se você aceitou essa etapa, a chave digitada com entrada oculta fica nas Chaves do macOS (Keychain). Reabra Codex ou OpenCode para usar a integração. Para trocar a chave, rode o instalador novamente e confirme a substituição.
@@ -74,11 +80,11 @@ As atualizações dos arquivos vinculados chegam pelos próprios links. Execute 
 <details>
 <summary>Escolher ou desfazer os links de um pacote</summary>
 
-Na pasta do repositório, com o GNU Stow instalado, use `-n` para visualizar. Este exemplo usa o pacote `wezterm`.
+Na pasta do repositório, com o GNU Stow instalado, use `-n` para visualizar. Este exemplo usa o pacote `rex`.
 
 ```sh
-stow -n -v --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' wezterm
-stow -n -D --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' wezterm
+stow -n -v --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' rex
+stow -n -D --target "$HOME" --ignore='\.DS_Store$' --ignore='\._[^/]+$' rex
 ```
 
 O primeiro comando mostra os links que seriam criados. O segundo mostra quais links seriam removidos. Execute a operação escolhida sem `-n` para aplicá-la. As preferências do macOS e os apps do Homebrew são gerenciados separadamente. Para recuperar uma preferência alterada por um perfil, registre o valor anterior com `defaults read <domínio> <chave>` antes de aplicar o perfil. Na restauração, reaplique o valor anterior ou remova a chave se ela estava ausente.

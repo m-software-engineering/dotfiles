@@ -22,9 +22,11 @@ function default_apps_dry_run_lists_the_native_associations { #@test
   [[ "${output}" == *"HTTP, HTTPS and HTML → Safari"* ]]
   [[ "${output}" == *"XHTML → Safari"* ]]
   [[ "${output}" == *"PDF → Preview"* ]]
-  [[ "${output}" == *"Unix executables → WezTerm"* ]]
-  [[ "${output}" == *".command → WezTerm"* ]]
-  [[ "${output}" == *".tool → WezTerm"* ]]
+  [[ "${output}" == *"Unix executables → Rex Script Launcher (software.m.dotfiles.rex-script-launcher)"* ]]
+  local extension
+  for extension in command sh zsh bash fish tool; do
+    [[ "${output}" == *".${extension} → Rex Script Launcher (software.m.dotfiles.rex-script-launcher)"* ]]
+  done
 }
 
 function default_apps_wrapper_propagates_swift_errors { #@test

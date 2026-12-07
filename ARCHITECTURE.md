@@ -50,7 +50,7 @@ Os passos independentes seguem após uma falha recuperável. Uma instalação co
 
 ## Como os arquivos chegam ao Mac
 
-Cada diretório listado no `Stowfile` é um pacote. O conteúdo dele espelha caminhos relativos ao seu diretório pessoal. Por exemplo, `wezterm/.config/wezterm/wezterm.lua` vira `~/.config/wezterm/wezterm.lua`. A repetição em `scripts/scripts` e `browser/browser` indica primeiro o pacote e depois o nome do diretório de destino.
+Cada diretório listado no `Stowfile` é um pacote. O conteúdo dele espelha caminhos relativos ao seu diretório pessoal. Por exemplo, `rex/.config/rex/Gruvbox Dark` vira `~/.config/rex/Gruvbox Dark`. A repetição em `scripts/scripts` e `browser/browser` indica primeiro o pacote e depois o nome do diretório de destino.
 
 ```mermaid
 flowchart TD
@@ -71,14 +71,14 @@ flowchart TD
 | --- | --- |
 | `browser` | Favoritos e guia do Safari, listas de extensões do Chrome em `~/browser` |
 | `codex`, `opencode` | Configurações e instruções dos agentes, com Context7 apontando para o launcher comum |
-| `fastfetch`, `wezterm`, `zsh` | Terminal, paleta, prompt e informações do sistema |
+| `fastfetch`, `rex`, `zsh` | Terminal, paleta, prompt e informações do sistema |
 | `git`, `ssh` | Configuração do Git, ignore global em `~/.config/git/ignore`, e SSH com arquivos por host |
 | `grok-build`, `vscodium` | Preferências do editor, tema e listas de extensões |
 | `homebrew` | Brewfile, comando de manutenção e plist do LaunchAgent |
 | `images` | Imagens em `~/images` para uso manual, incluindo os papéis de parede. |
 | `scripts` | Wrappers Bash, biblioteca de preferências e os comandos Swift |
 
-A raiz contém um link `Brewfile` para o manifesto do pacote `homebrew`. Isso permite usar `brew bundle` da raiz com a mesma fonte que o instalador lê. `tools/Brewfile` contém somente as dependências dos testes. `installer/`, `tools/`, `test/` e `.github/` ficam no checkout.
+A raiz contém um link `Brewfile` para o manifesto do pacote `homebrew`. Isso permite usar `brew bundle` da raiz com a mesma fonte que o instalador lê. `Casks/rex.rb` fornece o cask do Rex pelo próprio checkout usado como tap. `tools/Brewfile` contém somente as dependências dos testes. `Casks/`, `installer/`, `tools/`, `test/` e `.github/` ficam no checkout.
 
 ## Swift e Bash
 
@@ -87,7 +87,9 @@ Bash coordena comandos que já existem, como `brew`, `stow`, `defaults`, `mise`,
 | Arquivo em `scripts/scripts/` | Papel |
 | --- | --- |
 | `m-config-keychain.swift` | Guarda, verifica e consulta credenciais pela API Security |
-| `macos-set-default-apps.swift` | Aplica e verifica associações com AppKit e Uniform Type Identifiers |
+| `macos-set-default-apps.swift` | Instala o lançador do Rex e aplica e verifica associações com AppKit e Uniform Type Identifiers |
+| `rex-open-script.applescript` | Encaminha arquivos executáveis do Finder para sessões locais do Rex |
+| `macos-rex-appearance.sh` | Aplica as preferências de aparência que o app Rex armazena no macOS |
 | `macos-cleanup-files.swift` | Planeja e executa limpeza por categoria, valida caminhos e retém backups |
 | `macos-appearance.sh`, `macos-workspace.sh`, `macos-trackpad.sh`, `macos-typing.sh`, `macos-documents.sh` | Contêm as preferências de cada grupo e delegam opções, escrita e saída à biblioteca `lib/macos-defaults.sh` |
 | `macos-refresh-ui.sh`, `macos-performance-beauty.sh` | Refresh compartilhado e compatibilidade para o comando antigo de aparência |

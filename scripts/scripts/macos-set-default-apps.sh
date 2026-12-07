@@ -7,9 +7,9 @@ usage() {
   cat << 'HELP'
 Usage: macos-set-default-apps.sh [--dry-run]
 
-Sets Safari as the default browser, Preview for PDFs, and WezTerm for shell
-scripts and Unix executables. macOS may ask for confirmation for changed
-associations. Use --dry-run to list the intended associations.
+Sets Safari as the default browser, Preview for PDFs, and installs the Rex
+Script Launcher for shell scripts and Unix executables. macOS may ask for
+confirmation for changed associations. Use --dry-run to list the associations.
 HELP
 }
 
