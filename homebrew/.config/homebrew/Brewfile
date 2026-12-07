@@ -45,9 +45,9 @@ brew "fd"
 brew "lazygit"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
-# OpenCode V2 - the AI coding agent for the terminal
+# Trust only the OpenCode V2 formula from this third-party tap.
 tap "anomalyco/tap"
-brew "opencode-v2"
+brew "anomalyco/tap/opencode-v2", trusted: true
 
 # ==============================================================================
 # CASK

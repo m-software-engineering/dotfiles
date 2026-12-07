@@ -102,7 +102,7 @@ function brewfile_path_falls_back_to_legacy_root_brewfile { #@test
   [ "${output}" = "${TARGET_DIR}/Brewfile" ]
 }
 
-function install_brew_bundle_uses_canonical_homebrew_package_brewfile { #@test
+function install_brew_bundle_uses_the_canonical_brewfile_without_upgrading_or_preflighting_sudo { #@test
   local bin_dir="${BATS_TEST_TMPDIR}/bin"
   local brew_log="${BATS_TEST_TMPDIR}/brew.log"
   mkdir -p "${bin_dir}" "${DOTFILES_DIR}/homebrew/.config/homebrew"
@@ -129,8 +129,26 @@ EOF
   PATH="${bin_dir}:${PATH}" run bash -c 'source "$1"; TARGET_DIR="$2"; printf "y\n" | install_brew_bundle' _ "${INSTALLER}" "${DOTFILES_DIR}"
 
   [ "${status}" -eq 0 ]
-  [[ "$(cat "${brew_log}")" == *"sudo=-v"* ]]
-  [[ "$(cat "${brew_log}")" == *"args=bundle --file ${DOTFILES_DIR}/homebrew/.config/homebrew/Brewfile"* ]]
+  [ "$(cat "${brew_log}")" = "args=bundle --no-upgrade --file ${DOTFILES_DIR}/homebrew/.config/homebrew/Brewfile" ]
+}
+
+function install_oh_my_zsh_leaves_zshrc_for_stow_and_skips_a_second_clone { #@test
+  local source_repo="${BATS_TEST_TMPDIR}/upstream fixture"
+  git init -q "${source_repo}"
+  touch "${source_repo}/oh-my-zsh.sh"
+  git -C "${source_repo}" add oh-my-zsh.sh
+  git -C "${source_repo}" -c user.name=Fixture -c user.email=fixture@example.invalid \
+    -c commit.gpgSign=false commit -qm fixture
+  OMZ_REPO_URL="file://${source_repo}" run install_oh_my_zsh <<< y
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"Oh My Zsh installed."* ]]
+  [ -f "${HOME}/.oh-my-zsh/oh-my-zsh.sh" ]
+  [ ! -e "${HOME}/.zshrc" ]
+
+  run install_oh_my_zsh < /dev/null
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"already installed"* ]]
+  [ ! -e "${HOME}/.zshrc" ]
 }
 
 function install_vscodium_extensions_skips_when_script_is_missing { #@test
@@ -496,7 +514,7 @@ EOF
   PATH="${bin_dir}:${PATH}" run run_brew_bundle "${DOTFILES_DIR}/Brewfile"
 
   [ "${status}" -eq 0 ]
-  [[ "$(cat "${brew_log}")" == *"args=bundle --file ${DOTFILES_DIR}/Brewfile"* ]]
+  [[ "$(cat "${brew_log}")" == *"args=bundle --no-upgrade --file ${DOTFILES_DIR}/Brewfile"* ]]
   [[ "$(cat "${brew_log}")" == *"tap_skip=homebrew/bundle homebrew/cask homebrew/cask-fonts homebrew/core"* ]]
   [[ "$(cat "${brew_log}")" == *"brew_skip=codex"* ]]
   [[ "$(cat "${brew_log}")" == *"args=install --cask codex"* ]]
@@ -528,6 +546,6 @@ EOF
   PATH="${bin_dir}:${PATH}" run run_brew_bundle "${DOTFILES_DIR}/Brewfile"
 
   [ "${status}" -eq 0 ]
-  [[ "$(cat "${brew_log}")" == *"args=bundle --file ${DOTFILES_DIR}/Brewfile"* ]]
+  [[ "$(cat "${brew_log}")" == *"args=bundle --no-upgrade --file ${DOTFILES_DIR}/Brewfile"* ]]
   [[ "$(cat "${brew_log}")" != *"args=install --cask codex"* ]]
 }
