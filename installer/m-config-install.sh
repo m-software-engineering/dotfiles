@@ -7,7 +7,7 @@ DEFAULT_REPO_URL="https://github.com/m-software-engineering/dotfiles.git"
 INSTALLER_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 DEFAULT_TARGET_DIR="$(cd -- "${INSTALLER_DIR}/.." && pwd -P)"
 BREW_INSTALL_URL="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
-OMZ_INSTALL_URL="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
+OMZ_REPO_URL="https://github.com/ohmyzsh/ohmyzsh.git"
 CLT_TIMEOUT_SECONDS=1800
 CLT_POLL_INTERVAL_SECONDS=15
 STOW_IGNORE_PATTERNS=(
@@ -59,7 +59,7 @@ explain_failure() {
   log "Failed: ${step}"
   log "What happened: ${happened}"
   log "What to do: ${next}"
-  log "Installer: continuing. Later steps still run. Re-run this installer after the fix; completed steps are skipped."
+  log "Installer: continuing. Later steps still run."
 }
 
 record_failure() {
@@ -88,7 +88,7 @@ report_install_result() {
     return 0
   fi
 
-  log "Setup finished with failed steps. Each item below names the cause and the next action. Re-run the installer after fixing them; completed steps are skipped."
+  log "Setup finished with failed steps. Each item below gives a recovery command or next action."
   while IFS=$'\x1f' read -r step happened next; do
     [[ -n "${step}" ]] || continue
     printf '  - %s\n' "${step}"
@@ -511,14 +511,9 @@ install_homebrew() {
         "Check your connection and re-run the installer."
       return 0
     fi
-    if ! require_sudo; then
-      explain_failure "Homebrew authorization" "Administrator authorization was not available." \
-        "Re-run the installer and approve authorization to install Homebrew."
-      return 0
-    fi
     if ! /bin/bash -c "${homebrew_source}"; then
       explain_failure "Homebrew install" \
-        "The Homebrew install command exited non-zero. brew is still not available. The install output above is the cause." \
+        "The official Homebrew installer exited non-zero. Check its output above, including any administrator authorization error." \
         "Run the Homebrew install from https://brew.sh in this terminal, then re-run this installer."
       return 0
     fi
@@ -534,21 +529,19 @@ install_homebrew() {
 }
 
 install_oh_my_zsh() {
-  if [[ -d "${HOME}/.oh-my-zsh" ]]; then
+  local omz_dir="${HOME}/.oh-my-zsh"
+  if [[ -r "${omz_dir}/oh-my-zsh.sh" ]]; then
     log "Oh-My-Zsh already installed. Skipping."
     return 0
   fi
   if confirm "Install Oh-My-Zsh?"; then
-    local omz_source
-    if ! omz_source="$(curl -fsSL "${OMZ_INSTALL_URL}")" || [[ -z "${omz_source}" ]]; then
-      explain_failure "Oh My Zsh download" "The official Oh My Zsh installer could not be downloaded." \
-        "Check your connection and re-run the installer."
-      return 0
-    fi
-    if ! RUNZSH=no CHSH=no KEEP_ZSHRC=yes /bin/sh -c "${omz_source}"; then
+    # Stow handles .zshrc separately after the user approves the link plan.
+    if ! (umask go-w && git clone --depth=1 -c core.autocrlf=false -- "${OMZ_REPO_URL}" "${omz_dir}"); then
       explain_failure "Oh-My-Zsh install" \
-        "The Oh My Zsh install command exited non-zero. ${HOME}/.oh-my-zsh was not created. The install output above is the cause." \
-        "If a partial ${HOME}/.oh-my-zsh exists and is not a git repo, move it aside, then re-run this installer."
+        "Git could not clone Oh My Zsh into ${omz_dir}. See its error above." \
+        "Check your connection and inspect ${omz_dir} if it already exists, then re-run this installer."
+    else
+      log "Oh My Zsh installed. Review the Stow step to link the dotfiles .zshrc."
     fi
   else
     log "Skipping Oh-My-Zsh install."
@@ -618,8 +611,8 @@ run_brew_bundle() {
   tap_skip="$(append_words "${HOMEBREW_BUNDLE_TAP_SKIP:-}" "${BREW_BUNDLE_DEPRECATED_TAPS[@]}")"
   brew_skip="$(append_words "${HOMEBREW_BUNDLE_BREW_SKIP:-}" "${BREW_BUNDLE_MIGRATED_FORMULAE_TO_CASKS[@]}")"
 
-  log "Running brew bundle."
-  if ! HOMEBREW_BUNDLE_TAP_SKIP="${tap_skip}" HOMEBREW_BUNDLE_BREW_SKIP="${brew_skip}" brew bundle --file "${brewfile}"; then
+  log "Installing missing Brewfile packages. Homebrew may ask for your password for individual apps."
+  if ! HOMEBREW_BUNDLE_TAP_SKIP="${tap_skip}" HOMEBREW_BUNDLE_BREW_SKIP="${brew_skip}" brew bundle --no-upgrade --file "${brewfile}"; then
     return 1
   fi
   install_migrated_brew_casks "${brewfile}"
@@ -637,14 +630,10 @@ install_brew_bundle() {
     return 0
   fi
   if confirm "Install Brewfile packages from ${brewfile}?"; then
-    if ! require_sudo; then
-      explain_failure "Brewfile authorization" \
-        "Administrator authorization was declined or could not be obtained. No Brewfile changes were attempted." \
-        "Re-run the installer and approve authorization if you want to install Brewfile packages."
-    elif ! run_brew_bundle "${brewfile}"; then
+    if ! run_brew_bundle "${brewfile}"; then
       explain_failure "Brewfile install" \
-        "brew bundle --file ${brewfile} exited non-zero. Packages from that Brewfile may be only partly installed. The brew output above names the package." \
-        "Run: brew bundle --file ${brewfile}. Fix the package it names, then re-run this installer."
+        "Homebrew could not finish the Brewfile. Its output above identifies the failed packages." \
+        "Fix the failed packages, then run $(printf 'brew bundle --no-upgrade --file %q' "${brewfile}"). See the Homebrew troubleshooting section in README.md for checksum errors."
     fi
   else
     log "Skipping Brewfile install."

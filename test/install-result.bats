@@ -16,9 +16,7 @@ function clean_run_reports_no_failed_steps { #@test
 }
 
 function recorded_failure_is_listed_and_exits_nonzero { #@test
-  record_failure "Brewfile install"
-
-  run report_install_result
+  run bash -c 'source "$1"; record_failure "Brewfile install"; report_install_result' _ "${INSTALLER}"
 
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"Failed: Brewfile install"* ]]
@@ -79,17 +77,14 @@ if [[ "${1:-}" == "bundle" ]]; then
 fi
 exit 0
 EOF
-  cat > "${bin_dir}/sudo" << 'EOF'
-#!/usr/bin/env bash
-exit 0
-EOF
-  chmod +x "${bin_dir}/brew" "${bin_dir}/sudo"
+  chmod +x "${bin_dir}/brew"
 
   PATH="${bin_dir}:${PATH}" run bash -c 'source "$1"; TARGET_DIR="$2"; install_brew_bundle <<< "y"; echo NEXT_STEP_RAN; report_install_result' _ "${INSTALLER}" "${DOTFILES_DIR}"
 
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"NEXT_STEP_RAN"* ]]
   [[ "${output}" == *"Failed: Brewfile install"* ]]
+  [[ "${output}" == *"brew bundle --no-upgrade --file"* ]]
 }
 
 function node_setup_skips_work_that_is_already_done { #@test
@@ -147,25 +142,6 @@ EOF
   [[ "${output}" == *"Stow packages are already linked. Skipping."* ]]
   [[ "$(grep -c . "${stow_log}")" -eq 1 ]]
   [[ "$(cat "${stow_log}")" == *"-n -v"* ]]
-}
-
-function authorization_failure_is_reported_and_the_install_continues { #@test
-  mkdir -p "${DOTFILES_DIR}"
-  printf 'brew "git"\n' > "${DOTFILES_DIR}/Brewfile"
-
-  run /bin/bash -c '
-    source "$1"
-    brew() { printf "BREW_MUST_NOT_RUN\n"; return 99; }
-    sudo() { return 1; }
-    install_brew_bundle <<< y
-    printf "NEXT_STEP_RAN\n"
-    report_install_result
-  ' _ "${INSTALLER}"
-
-  [ "${status}" -eq 1 ]
-  [[ "${output}" == *"Brewfile authorization"* ]]
-  [[ "${output}" == *NEXT_STEP_RAN* ]]
-  [[ "${output}" != *BREW_MUST_NOT_RUN* ]]
 }
 
 function configured_but_missing_node_is_offered_for_installation { #@test

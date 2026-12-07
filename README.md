@@ -29,14 +29,32 @@ Quando aparecer `[y/N]`, digite **y** e pressione Enter para aceitar. Pressione 
 
 | Quando o instalador perguntar sobre… | O que você está aceitando |
 | --- | --- |
-| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) inclui Git, Rex, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Leia a lista antes de aprovar. |
-| **Oh My Zsh e plugins** | Prepara o shell usado pelo `.zshrc` deste repositório. Se quiser usar esse arquivo, instale o Oh My Zsh e os plugins de sugestões e completamento oferecidos. |
+| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) inclui Git, Rex, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Ao aceitar, você autoriza a instalação das dependências que faltam e a confiança na fórmula `anomalyco/tap/opencode-v2`. O Homebrew pede a senha quando um app precisa dela. |
+| **Oh My Zsh e plugins** | Prepara o shell usado pelo `.zshrc` deste repositório. Essa etapa instala o Oh My Zsh e os plugins que você aceitar. O Stow vincula o `.zshrc` mais adiante, depois que você aprovar a prévia. |
 | **Node.js e Rust** | São escolhas separadas. O instalador oferece Node.js LTS com mise e Rust estável com Cargo e ferramentas de desenvolvimento. |
 | **GNU Stow** | Cria links na sua pasta pessoal para as configurações do repositório. O instalador oferece o conjunto inteiro do [Stowfile](Stowfile) e mostra os caminhos antes de criar os links. Se já houver um arquivo no destino, leia a prévia antes de autorizar o backup. |
 | **Context7, extensões e manutenção do Homebrew** | São etapas separadas. Você pode configurar a chave do Context7, instalar extensões do VSCodium e do Grok Build desktop ou carregar a manutenção diária do Homebrew. |
 | **Preferências do macOS e apps padrão** | Cada perfil tem sua própria confirmação. A etapa de apps padrão oferece Safari para a web, Pré‑Visualização para PDFs e Rex para scripts de shell e executáveis Unix abertos pelo Finder. O macOS pode pedir confirmação. |
 
-Se alguma etapa falhar, leia o resumo no fim da instalação. Ele indica o que falhou e como tentar de novo. Você pode rodar `./install.sh` novamente para retomar a configuração.
+Se alguma etapa falhar, leia o resumo no fim da instalação. Ele indica o que falhou e como tentar de novo. Para retomar só a instalação dos aplicativos, use o comando do Brewfile no resumo. Para tentar outras etapas, rode `./install.sh` novamente.
+
+### Se o Homebrew falhar
+
+Se o Homebrew acabou de ser instalado e `brew` ainda não aparece no Terminal, siga as instruções de `brew shellenv` que o próprio Homebrew exibiu para o seu Mac.
+
+Se o LibreOffice reportar um SHA-256 diferente do esperado, atualize os metadados do Homebrew e force um novo download com verificação. A instalação só será executada se o download passar na verificação.
+
+```sh
+brew update &&
+  brew fetch --force --cask libreoffice &&
+  brew install --cask libreoffice
+```
+
+Se o erro continuar, aguarde a correção do cask ou do arquivo publicado. Para instalar só os demais pacotes nesse meio-tempo, rode o comando abaixo na pasta do repositório.
+
+```sh
+HOMEBREW_BUNDLE_CASK_SKIP=libreoffice brew bundle --no-upgrade --file Brewfile
+```
 
 ## Preferências do macOS
 
