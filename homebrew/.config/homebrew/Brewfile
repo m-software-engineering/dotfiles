@@ -45,7 +45,7 @@ brew "fd"
 brew "lazygit"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
-# Trust only the OpenCode V2 formula from this third-party tap.
+# Trust only the named OpenCode and Hex artifacts from this third-party tap.
 tap "anomalyco/tap"
 brew "anomalyco/tap/opencode-v2", trusted: true
 
@@ -84,8 +84,8 @@ cask "grok-build-app"
 cask "grok-build"
 # Run local language models on Apple Silicon
 cask "lm-studio" if Hardware::CPU.arm?
-# Local speech-to-text dictation
-cask "handy"
+# Local voice dictation for Apple Silicon on macOS 15 or later
+cask "anomalyco/tap/hex", trusted: true if Hardware::CPU.arm? && MacOS.version >= :sequoia
 # Universal database tool and SQL client
 cask "dbeaver-community"
 # App to build and share containerised applications and microservices

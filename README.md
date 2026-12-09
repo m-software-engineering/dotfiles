@@ -29,7 +29,7 @@ Quando aparecer `[y/N]`, digite **y** e pressione Enter para aceitar. Pressione 
 
 | Quando o instalador perguntar sobre… | O que você está aceitando |
 | --- | --- |
-| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) inclui Git, Rex, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Ao aceitar, você autoriza a instalação das dependências que faltam e a confiança na fórmula `anomalyco/tap/opencode-v2`. O Homebrew pede a senha quando um app precisa dela. |
+| **Homebrew e Brewfile** | O Homebrew gerencia apps e ferramentas. O [Brewfile](homebrew/.config/homebrew/Brewfile) inclui Git, Rex, VSCodium, Codex, OpenCode, Chrome, Docker Desktop e outros. Ao aceitar, você autoriza a instalação das dependências que faltam e a confiança na fórmula `anomalyco/tap/opencode-v2` e no cask `anomalyco/tap/hex`. O Homebrew pede a senha quando um app precisa dela. |
 | **Oh My Zsh e plugins** | Prepara o shell usado pelo `.zshrc` deste repositório. Essa etapa instala o Oh My Zsh e os plugins que você aceitar. O Stow vincula o `.zshrc` mais adiante, depois que você aprovar a prévia. |
 | **Node.js e Rust** | São escolhas separadas. O instalador oferece Node.js LTS com mise e Rust estável com Cargo e ferramentas de desenvolvimento. |
 | **GNU Stow** | Cria links na sua pasta pessoal para as configurações do repositório. O instalador oferece o conjunto inteiro do [Stowfile](Stowfile) e mostra os caminhos antes de criar os links. Se já houver um arquivo no destino, leia a prévia antes de autorizar o backup. |
